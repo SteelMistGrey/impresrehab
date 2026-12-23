@@ -32,7 +32,8 @@ The [how-to](docs/HOWTO.md) covers each step, plus the wiring.
 
 1. **[Build and use it](docs/HOWTO.md)**: parts, wiring, flashing, Wi-Fi setup, and how to work through a pile of packs
 2. **[Project notes](docs/NOTES.md)**: how the batteries store data, what we learned, and what is still unknown
-3. **[Credits and licences](CREDITS.md)**
+3. **[Backlog](docs/BACKLOG.md)**: ideas not built yet
+4. **[Credits and licences](CREDITS.md)**
 
 ## Safety
 
