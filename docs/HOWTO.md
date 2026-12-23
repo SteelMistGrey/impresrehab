@@ -48,11 +48,11 @@ You don't need to compile anything. Download the **full** file for your chip fro
 
 | Chip | File |
 |---|---|
-| ESP32-C3, including the XIAO ESP32C3 | `impresrehab-1.1.1-esp32c3-full.bin` |
-| ESP32 (original), such as ESP32-WROOM-32 boards | `impresrehab-1.1.1-esp32-full.bin` |
-| ESP32-S2 | `impresrehab-1.1.1-esp32s2-full.bin` |
-| ESP32-S3 | `impresrehab-1.1.1-esp32s3-full.bin` |
-| ESP32-C6 | `impresrehab-1.1.1-esp32c6-full.bin` |
+| ESP32-C3, including the XIAO ESP32C3 | `impresrehab-1.1.2-esp32c3-full.bin` |
+| ESP32 (original), such as ESP32-WROOM-32 boards | `impresrehab-1.1.2-esp32-full.bin` |
+| ESP32-S2 | `impresrehab-1.1.2-esp32s2-full.bin` |
+| ESP32-S3 | `impresrehab-1.1.2-esp32s3-full.bin` |
+| ESP32-C6 | `impresrehab-1.1.2-esp32c6-full.bin` |
 
 Not sure which chip you have? It is printed on the metal cover, and `esptool chip-id` shows it. The wrong file will not start, but it does no harm: flash the right one.
 
@@ -69,7 +69,7 @@ Take any battery out and plug the board into your computer with a USB **data** c
 
 ```sh
 pip install esptool
-esptool write-flash 0x0 impresrehab-1.1.1-esp32c3-full.bin
+esptool write-flash 0x0 impresrehab-1.1.2-esp32c3-full.bin
 ```
 
 Add `--port` and the port name if it isn't found, such as `--port COM5` or `--port /dev/ttyACM0`. Versions of esptool before 5 use `esptool.py` and `write_flash`.
@@ -98,7 +98,7 @@ You can check the download against `SHA256SUMS.txt` from the same release.
 Download the **update** file for your chip and write it to **`0x10000`** instead. This keeps your Wi-Fi settings, battery logs and backups:
 
 ```sh
-esptool write-flash 0x10000 impresrehab-1.1.1-esp32c3-update.bin
+esptool write-flash 0x10000 impresrehab-1.1.2-esp32c3-update.bin
 ```
 
 Writing the full file again keeps the logs and backups but clears the Wi-Fi settings. **Don't choose "erase flash"** in any tool unless you want to lose every stored backup.
@@ -116,8 +116,9 @@ Writing the full file again keeps the logs and backups but clears the Wi-Fi sett
 | Needs calibration | Capacity was never measured | Full cycle on an IMPRES charger |
 | Marked end of service | Marked by a charger, capacity still 60% or more | Usually still usable |
 | Worn out | Under 60% of rated capacity | Real wear. No repair will help |
-| Over-discharged | Under 6 V | Cells may be damaged |
-| Do not charge | Under 4 V | Retire it, or fit new cells |
+| Over-discharged | Li-ion under 6 V | Cells may be damaged |
+| Do not charge | Li-ion under 4 V | Retire it, or fit new cells |
+| Flat | NiMH or NiCd under 6 V | Charge it on an IMPRES charger that supports nickel packs, then read it again |
 
 **Actions.** Buttons are greyed out, with the reason, when they do not apply.
 
@@ -158,12 +159,14 @@ It also works on a phone:
 1. **Look.** Recycle anything swollen, leaking or damaged.
 2. **Measure B+ to (−)** and add it as a note.
 
-   | B+ | Meaning, for two lithium cells in series |
-   |---|---|
-   | 6 V or more | Cells are alive. Worth reading |
-   | 4 to 6 V | Over-discharged. Be careful |
-   | Under 4 V | Most likely ruined. Do not charge |
-   | Near 0 V | Flat, or the protection circuit has shut off |
+   | B+ | Li-ion (two cells) | NiMH or NiCd (six cells) |
+   |---|---|---|
+   | 6 V or more | Cells are alive. Worth reading | Fine |
+   | 4 to 6 V | Over-discharged. Be careful | Flat. Charge it |
+   | Under 4 V | Most likely ruined. Do not charge | Very flat. Charge it, and expect a bad cell if it stays under 6 V |
+   | Near 0 V | Flat, or the protection circuit has shut off | Fully flat, or a broken connection |
+
+   The label or part number tells you the type. If you aren't sure, use the Li-ion column. The console does the same when it cannot read the chemistry. **The nickel advice assumes six cells and has not been tested on a real nickel pack.**
 
 3. **Read it** on the page. A chip in a dead pack may be running from the reader's own 3.3 V, so trust the meter.
 4. **"Needs repair" with 6 V or more is the best case.** Download the backup, then use Repair checksums. If the box shows a change to the value itself, it found the flipped bit. If it changes only the checksum, compare the record with a healthy pack of the same model first.

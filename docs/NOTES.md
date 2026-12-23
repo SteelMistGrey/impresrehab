@@ -95,6 +95,7 @@ The charger then showed 65,321 reconditions. We had stored plain zeros, and a ch
 
 - Whether every failed checksum makes a charger refuse a pack. We have one case.
 - Whether "Prepare for recalibration" works on every model. We have one case. The monitor's clock and lifetime counters are not reset by it.
+- How many cells a nickel pack has. We found no cell count in the data, so the console assumes six, which makes 6 V equal to 1.0 V per cell. We have not read a real NiMH or NiCd pack.
 - What header bytes `0x1B` to `0x1E` mean.
 - The meaning of table entries 68 and 110, and parts of the status record.
 - Whether XTS-series IMPRES packs use the same layout.

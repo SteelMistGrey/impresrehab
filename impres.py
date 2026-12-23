@@ -200,11 +200,14 @@ def diagnose(rom, mem, mon):
         if mon[0] & 3 != 3:
             add("BAD", "the monitor's current measurement is switched off")
         v = r["voltage_v"]
-        if r.get("chemistry") == "Li-ion":  # assumes two cells in series
-            if v < 4.0:
-                add("BAD", f"{v} V is under 2.0 V per cell: cells may be unsafe to recharge")
-            elif v < 6.0:
-                add("BAD", f"{v} V is over-discharged")
+        # Two Li-ion or six nickel cells in series; an unreadable chemistry gets the stricter Li-ion rules
+        if r.get("chemistry") in ("NiCd", "NiMH"):
+            if v < 6.0:
+                add("NOTE", f"{v} V is flat for a nickel pack: charge it, then read it again")
+        elif v < 4.0:
+            add("BAD", f"{v} V is under 2.0 V per cell: cells may be unsafe to recharge")
+        elif v < 6.0:
+            add("BAD", f"{v} V is over-discharged")
         if r.get("manufactured"):
             age = (datetime.date.today() - r["manufactured"]).days
             if r["clock_days"] > age * 1.1 + 60:

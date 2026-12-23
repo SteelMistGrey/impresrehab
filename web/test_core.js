@@ -30,9 +30,24 @@ assert(C.blocked(null));
   assert(has(mem, at(last + 1), 'NOTE', 'clock') && !has(mem, at(last + 1), 'BAD', 'clock'));
   assert(has(mem, at(last + 24855), 'BAD', 'clock') && !has(mem, at(last + 24855), 'NOTE', 'clock'));
   Date.now = realNow;
+  const fixSum = (m, at) => { const n = m[at]; m[at + n - 1] = 0; m[at + n - 1] = 0x5A - m.slice(at, at + n).reduce((a, b) => a + b, 0) & 255; };
+  // voltage rules by chemistry, on simulated packs
+  const chemAt = C.locate(mem, 72).at;
+  for (const [chem, volts, want, bad] of [[3, 7.5, 'Serviceable', 0], [3, 5.5, 'Over-discharged', 1], [3, 3, 'Do not charge', 1],
+    [2, 7.5, 'Serviceable', 0], [2, 5.5, 'Flat', 0], [2, 3, 'Flat', 0], [1, 6.1, 'Serviceable', 0], [1, 5.5, 'Flat', 0], [1, 0.5, 'Flat', 0],
+    [4, 7.5, 'Serviceable', 0], [4, 5.5, 'Over-discharged', 1], [4, 3, 'Do not charge', 1]]) {
+    const pack = mem.slice(), o = mon.slice(), n = Math.round((volts - .135) * 100);
+    pack[chemAt + 1] = chem; fixSum(pack, chemAt); o[3] = n & 255; o[4] = n >> 8;
+    const f = C.diagnose(rom, pack, o);
+    assert.strictEqual(C.verdict(C.decode(rom, pack, o), f)[1], want, `chemistry ${chem} at ${volts} V`);
+    assert.strictEqual(f.some(x => x.sev === 'BAD'), !!bad);
+    assert.strictEqual(!!C.blocked(o, pack), volts < 6);
+    assert.strictEqual(/Charge it first/.test(C.blocked(o, pack)), volts < 6 && chem < 3);
+  }
+  { const pack = mem.slice(), o = mon.slice(); pack[chemAt + 5] ^= 1; o[3] = 44; o[4] = 1;  // damaged chemistry record at 3 V: strict rules
+    assert.strictEqual(C.verdict(C.decode(rom, pack, o), C.diagnose(rom, pack, o))[1], 'Do not charge'); }
   // a charger's first count after a recalibration, as seen on a real pack: plain zero, read as 65320, plus 1
   const raw = v => { const x = (v + 0xD8) & 0xFFFF, k = rom[1] & 15; return (x << k | x >>> (16 - k)) & 0xFFFF; };
-  const fixSum = (m, at) => { const n = m[at]; m[at + n - 1] = 0; m[at + n - 1] = 0x5A - m.slice(at, at + n).reduce((a, b) => a + b, 0) & 255; };
   const m = C.plan('recal', mem, mon, rom), rec = C.locate(m, 80).at;
   assert(!has(m, mon, 'NOTE', 'wrapped') && !C.changes(m, C.plan('counts', m, mon, rom)).length);
   m[rec + 1] = raw(65322) >> 8; m[rec + 2] = raw(65322) & 255; m[rec + 6] = 90; fixSum(m, rec);
@@ -42,7 +57,7 @@ assert(C.blocked(null));
   assert.strictEqual(C.decode(rom, f, mon).recondition_cycles, 2);
   assert(C.changes(m, f).every(x => x.at >= rec + 1 && x.at + x.to.length <= rec + 3 || x.at === rec + m[rec] - 1));
   assert(!C.changes(mem, C.plan('counts', mem, mon, rom)).length);
-  console.log('header, clock and count checks pass');
+  console.log('header, clock, voltage and count checks pass');
 }
 for (const c of cases) {
   const [rom, mem, mon] = [C.unhex(c.rom), C.unhex(c.mem), c.mon ? C.unhex(c.mon) : null];

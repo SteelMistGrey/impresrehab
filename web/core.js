@@ -127,6 +127,7 @@ const Core = (() => {
     const good = unhex(HEADS[part]);
     return good.length === 33 && mem.slice(1, 27).every((x, i) => x === good[1 + i]) && mem.slice(27, 31).every(x => x === 255) ? good : null;
   }
+  const nickel = mem => { const b = mem && block(mem, 72); return !!b && (b[1] === 1 || b[1] === 2); };
   const badRecords = mem => Object.keys(BLOCKS).filter(v => { const b = locate(mem, +v); return b && !b.ok; });
 
   function diagnose(rom, mem, mon) {
@@ -157,10 +158,13 @@ const Core = (() => {
       if (cca === 0xFFFF || dca === 0xFFFF) add('NOTE', 'counter', 'A lifetime counter is maxed out. This is only a statistic; charging does not depend on it');
       else if (dca > 1.5 * cca + 50) add('NOTE', 'counter', 'Discharge counter is far above charge counter. This is only a statistic');
       if ((mon[0] & 3) !== 3) add('BAD', 'gauge', 'The monitor\'s current measurement is switched off');
-      if (r.chemistry === 'Li-ion') {
-        if (v < 4) add('BAD', 'dead', `${v} V at the chip is under 2.0 V per cell: do not charge. Measure B+ with a meter`);
-        else if (v < 6) add('BAD', 'low', `${v} V is over-discharged`);
-      }
+      // Two Li-ion cells or six nickel cells in series, so 6 V is 3.0 or 1.0 V per cell.
+      // A chemistry we cannot read gets the stricter Li-ion rules.
+      const as = r.chemistry === 'Li-ion' ? '' : ' Chemistry unknown, so treated as Li-ion';
+      if (nickel(mem)) {
+        if (v < 6) add('NOTE', 'flat', `${v} V at the chip is flat for a ${r.chemistry} pack. If it stays under 6 V after a full charge, it probably has a bad cell`);
+      } else if (v < 4) add('BAD', 'dead', `${v} V at the chip is under 2.0 V per cell: do not charge. Measure B+ with a meter.${as}`);
+      else if (v < 6) add('BAD', 'low', `${v} V is over-discharged.${as}`);
       const age = r.manufactured ? (Date.now() - Date.parse(r.manufactured)) / DAY : NaN, idle = r.clock_days - r.last_charge_day;
       if (r.clock_days > age * 1.1 + 60) {
         // A charger that stored its own dates from this clock has accepted it.
@@ -177,6 +181,7 @@ const Core = (() => {
     if (has('nomem')) return ['critical', 'Unreadable', 'The memory chip did not answer.'];
     if (has('dead')) return ['critical', 'Do not charge', 'Cell voltage is too low to recharge safely. Retire it or fit new cells.'];
     if (has('low')) return ['serious', 'Over-discharged', 'Cells may be damaged. Clearing records will not fix this.'];
+    if (has('flat')) return ['warning', 'Flat', 'Charge it on an IMPRES charger that supports nickel packs, then read it again.'];
     if (finds.some(f => f.sev === 'BAD')) return ['warning', 'Needs repair', 'Some stored records are damaged or inconsistent.'];
     if (has('uncal')) return ['warning', 'Needs calibration', 'No faults found, but its capacity was never measured. Run a full supervised cycle on an IMPRES charger.'];
     if (has('worn')) return ['serious', 'Worn out', 'Holds under 60% of its rated capacity.'];
@@ -231,10 +236,10 @@ const Core = (() => {
     }},
   };
   // Why resets and repairs are blocked, or ''. The firmware enforces the same limit.
-  function blocked(mon) {
+  function blocked(mon, mem) {
     if (!mon) return 'Blocked: the voltage could not be read';
     const raw = le(mon, 3);
-    return raw >= 587 && raw <= 1023 ? '' : 'Blocked: needs at least 6 V at the chip. This pack may be unsafe to charge';
+    return raw >= 587 && raw <= 1023 ? '' : 'Blocked: needs at least 6 V at the chip. ' + (nickel(mem) ? 'Charge it first, then try again' : 'This pack may be unsafe to charge');
   }
   function plan(op, mem, mon, rom) {
     const m = mem.slice();
@@ -245,7 +250,7 @@ const Core = (() => {
   // Units are 1/64 V-hour steps; the charge gauge (ICA) counts 32 times finer.
   function counterFix(mem, mon) {
     if (!mem || !mon) throw Error('Both chips must be readable');
-    if (blocked(mon)) throw Error(blocked(mon));
+    if (blocked(mon, mem)) throw Error(blocked(mon, mem));
     let cca = le(mon, 60), dca = le(mon, 62);
     const was = [cca, dca], left = Math.round(mon[12] / 32), off = (mon[0] & 3) !== 3;
     if (cca === 0xFFFF && dca === 0xFFFF) cca = dca = 0;

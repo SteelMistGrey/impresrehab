@@ -266,7 +266,7 @@ function actions(mem, mon) {
     card('Back up', 'Saves the full memory on this console. You can download it below.', 'Save backup', () => run(async () => { const n = JSON.parse(await api('/api/backup', {id: S.id})).n; toast(`Backup #${n + 1} saved`); records(); }), none),
     card('Restore from file', 'Writes back a backup file you downloaded from this same battery.', 'Choose file', () => $('file').click(), none)];
   for (const [op, {title}] of Object.entries(Core.OPS)) {
-    let image, off = none || (Core.blocked(mon) && Core.blocked(mon) + '.');
+    let image, off = none || (Core.blocked(mon, mem) && Core.blocked(mon, mem) + '.');
     if (!off) try { image = Core.plan(op, mem, mon, C(S.e)); if (!Core.changes(mem, image).length) off = {eos: 'No end-of-service mark is set.', errors: 'All error counters are already zero.', repair: 'All checksums are already correct.', recal: 'Already prepared for calibration.', counts: 'The cycle counts look believable.'}[op]; }
     catch (e) { off = e.message + '.'; }
     cards.push(card(title, ABOUT[op], title, () => confirmWrite(title, image, RISK[op]), off));
