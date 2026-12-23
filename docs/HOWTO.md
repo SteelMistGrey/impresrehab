@@ -171,7 +171,7 @@ It also works on a phone:
 3. **Read it** on the page. A chip in a dead pack may be running from the reader's own 3.3 V, so trust the meter.
 4. **"Needs repair" with 6 V or more is the best case.** Download the backup, then use Repair checksums. If the box shows a change to the value itself, it found the flipped bit. If it changes only the checksum, compare the record with a healthy pack of the same model first.
 5. **Change one thing at a time,** then try a genuine IMPRES charger. An end-of-service mark did not stop our pack from being accepted.
-6. **Let the charger recondition it.** This measures the real capacity and can take many hours. Stay nearby.
+6. **Let the charger recondition it.** This measures the real capacity and can take many hours. Stay nearby. The light should be **steady orange or yellow** while it runs. If it is red instead, take the battery out and put it back within 5 seconds, during the first 2½ minutes. Don't do that once it is orange, because it cancels the reconditioning. Wait for steady green.
 7. **Read it again** and compare.
 
 ## 8. When nothing happens

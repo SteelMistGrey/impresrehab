@@ -52,7 +52,7 @@ The memory chip runs off the data line, so it can answer when the pack is flat. 
 
 Recalculating the checksum instead would have made the wrong value look valid. That is why the repair prefers a known-good record from the same model, and only for a one-bit difference in records that do not vary between packs.
 
-**Never calibrated.** An NNTN8128B from 2021 at 8.23 V showed 25% health and 65320 reconditions. Both were our decoding mistake: the fields were zero.
+**Reset, then not recalibrated.** An NNTN8128B from 2021 showed 25% health and 65,320 reconditions. Both were our decoding mistake: the fields were zero. We first took it for a factory-fresh pack, which was wrong. Its first backup shows 736 mAh (39% of rated), 22 reconditions and an end-of-service mark, and "Prepare for recalibration" had cleared them. Later charger sessions did not calibrate it. The pack was already full, and its lifetime charge and discharge totals never moved, so no full discharge and recharge took place.
 
 **Impossible discharge total.** An 83% healthy NNTN8128B claimed 24,242 Ah out against 50.7 Ah in, with the counter at `FFFF`. A charger had copied the bad value into the memory chip. It looks harmless.
 
@@ -62,7 +62,7 @@ Recalculating the checksum instead would have made the wrong value look valid. T
 
 **A recalibrated pack.** An NNTN8128B at 59% was put through "Prepare for recalibration", then onto an IMPRES charger. The charger accepted it and stored a new capacity: 1,153 mAh, against 1,117 before. The first figure had been about right, and the reset gained nothing. It is a way to measure again, not a repair.
 
-The charger then showed 65,321 reconditions. We had stored plain zeros, and a charger reads a plain zero in an encoded count as 65,320, then adds one. A never-calibrated pack has plain zeros in the same places, so we left the reset as it is and added "Fix cycle counts" for afterwards.
+The charger then showed 65,321 reconditions. We had stored plain zeros, and a charger reads a plain zero in an encoded count as 65,320, then adds one. The reset did get a charger to calibrate this pack, so we left it as it is and added "Fix cycle counts" for afterwards. We have not seen what a factory-fresh pack stores there.
 
 **Truly dead.** An NNTN8128B with 0.5 V at B+ and a clock that stopped years ago. Useful only for testing writes.
 
