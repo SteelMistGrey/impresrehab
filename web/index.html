@@ -250,7 +250,7 @@ function live(r, f) {
 const ABOUT = {
   eos: 'Removes the mark a charger sets when capacity falls below its threshold. A charger can set it again.',
   errors: 'Sets the stored clock, charge and discharge error counts to zero.',
-  repair: 'Recalculates checksums, and restores the header from the monitor chip if needed. A single flipped bit is corrected when the right value is known for that model; other damaged values stay wrong.',
+  repair: 'Recalculates checksums, and restores the header from the monitor chip if needed. A single flipped bit or wiped header values are corrected when the right values are known for that model; other damaged values stay wrong.',
   recal: 'For packs with new cells. Clears learned capacity, cycle counts, charge history, errors and the end-of-service mark, so an IMPRES charger can measure it again.'};
 const RISK = {
   repair: 'This makes damaged records look valid again. Unless the change shown above corrects the damaged value itself, that value may still be wrong.',

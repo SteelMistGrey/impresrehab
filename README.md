@@ -40,6 +40,7 @@ Some "dead" IMPRES packs have good cells but a damaged record in their memory ch
 | Reading, logging and backups | Real batteries: PMNN4069A and NNTN8128B |
 | Decoding | Four published dumps with matching radio reports, plus a check of the Python and browser versions against each other |
 | Repair checksums, including one flipped bit | One real NNTN8128B, then accepted by its charger |
+| Repair wiped header values (PMNN4489A only) | Saved data only, not yet on a battery |
 | Clear end-of-service mark | One real NNTN8128B over USB, then restored |
 | Clear error counters, restore from the page | Logic only, not yet on a battery |
 | Fix lifetime counters | Saved data only, not yet on a battery |

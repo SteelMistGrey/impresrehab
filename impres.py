@@ -143,6 +143,10 @@ BLOCKS = {68: "vector 68", 70: "dates", 72: "chemistry", 76: "host id", 78: "cyc
           96: "part number", 98: "self-discharge", 100: "calibration", 102: "charge recovery"}
 
 
+# First 33 bytes of healthy packs, by model (same table as web/core.js)
+HEADS = {"PMNN4489A": bytes.fromhex("8D7A01010000C75372049B3DFFFF2BC0680A72FF0187FBFFFFAF2007440BB8A64C")}
+
+
 def diagnose(rom, mem, mon):
     """Return [(severity, text)]. Rules from roman885-85/moto_battery_reader plus the block layout."""
     out = []
@@ -155,6 +159,9 @@ def diagnose(rom, mem, mon):
     else:
         if sum(mem[:32]) & 0xFF != 0x41:
             add("BAD", "memory header checksum is wrong")
+        good = HEADS.get(r.get("part"))
+        if good and mem[1:27] == good[1:27] and mem[27:31] == b"\xff" * 4:
+            add("BAD", "header values are missing (0x1B to 0x1E)")
         bad = []
         for v, name in BLOCKS.items():
             w = []
@@ -196,7 +203,11 @@ def diagnose(rom, mem, mon):
         if r.get("manufactured"):
             age = (datetime.date.today() - r["manufactured"]).days
             if r["clock_days"] > age * 1.1 + 60:
-                add("BAD", "monitor clock is older than the battery itself")
+                lc = r.get("last_charge_day") or 0
+                if lc > 0 and -1 <= r["clock_days"] - lc <= age:
+                    add("NOTE", "monitor clock is older than the battery itself, but the charger's dates agree with it")
+                else:
+                    add("BAD", "monitor clock is older than the battery itself")
     if r.get("health_pct", 100) < 60 and r.get("_cts"):
         add("NOTE", f"low stored capacity: {r['health_pct']}% of rated")
     return out

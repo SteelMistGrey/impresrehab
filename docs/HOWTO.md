@@ -74,7 +74,7 @@ Open **http://impres-console.local**, or the IP address the command prints. The 
 | Restore from file | Writes back a backup from the same battery |
 | Clear end-of-service mark | The mark and its details. A charger can set it again |
 | Clear error counters | Clock, charge and discharge error counts |
-| Repair checksums | Fixes a single flipped bit when the right value is known for that model. Otherwise it only makes the record valid, and **the value inside may still be wrong** |
+| Repair checksums | Fixes a single flipped bit, or header values wiped at `0x1B` to `0x1E`, when the right values are known for that model. Otherwise it only makes the record valid, and **the value inside may still be wrong** |
 | Prepare for recalibration | For packs with new cells. Clears learned capacity and history. Experimental |
 | Fix lifetime counters | Replaces an impossible total with an estimate. Writes to both chips |
 

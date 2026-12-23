@@ -7,6 +7,31 @@ for (const [raw, ok] of [[0, 0], [216, 0], [586, 0], [587, 1], [840, 1], [1023, 
   assert.strictEqual(!C.blocked(m), !!ok, 'voltage limit at ' + raw);
 }
 assert(C.blocked(null));
+{ // wiped header values and wrong clocks, simulated on a published healthy pack
+  const c = cases.find(x => x.name.startsWith('ref') && x.dec.part === 'PMNN4489A'), [rom, mem, mon] = [c.rom, c.mem, c.mon].map(C.unhex);
+  const has = (m, o, sev, code) => C.diagnose(rom, m, o).some(x => x.sev === sev && x.code === code);
+  const edit = o => { const m = mem.slice(); for (const [i, v] of Object.entries(o)) m[i] = v; return m; };
+  const gone = {27: 255, 28: 255, 29: 255, 30: 255};
+  assert(!has(mem, mon, 'BAD', 'wiped'));
+  for (const o of [{31: 5, 32: 255}, {31: 0xB8, 32: 255}, {31: 5}, {0: 255, 31: 5, 32: 255}]) {
+    const m = edit({...gone, ...o});
+    assert(has(m, mon, 'BAD', 'wiped'));
+    assert.deepStrictEqual(C.plan('repair', m, mon), mem);
+  }
+  const other = edit({...gone, 31: 5, 2: mem[2] + 1, 3: mem[3] - 1});  // another variant, valid in itself: never fill in values
+  assert(!has(other, mon, 'BAD', 'wiped'));
+  assert(C.plan('repair', other, mon).slice(27, 31).every(x => x === 255));
+  assert.deepStrictEqual(C.plan('repair', edit({27: 255, 31: 5}), mon).slice(27, 31), edit({27: 255}).slice(27, 31));
+  const at = days => { const o = mon.slice(), t = Math.round(days * 86400); o.set([t & 255, t >>> 8 & 255, t >>> 16 & 255, t >>> 24], 8); return o; };
+  const last = c.dec.last_charge_day, realNow = Date.now;
+  assert(last > 200);
+  assert(!C.diagnose(rom, mem, mon).some(x => x.code === 'clock'));
+  Date.now = () => Date.parse(c.dec.manufactured) + 100 * 864e5;  // pretend the pack is 100 days old
+  assert(has(mem, at(last + 1), 'NOTE', 'clock') && !has(mem, at(last + 1), 'BAD', 'clock'));
+  assert(has(mem, at(last + 24855), 'BAD', 'clock') && !has(mem, at(last + 24855), 'NOTE', 'clock'));
+  Date.now = realNow;
+  console.log('header and clock checks pass');
+}
 for (const c of cases) {
   const [rom, mem, mon] = [C.unhex(c.rom), C.unhex(c.mem), c.mon ? C.unhex(c.mon) : null];
   const r = C.decode(rom, mem, mon);

@@ -56,6 +56,10 @@ Recalculating the checksum instead would have made the wrong value look valid. T
 
 **Impossible discharge total.** An 83% healthy NNTN8128B claimed 24,242 Ah out against 50.7 Ah in, with the counter at `FFFF`. A charger had copied the bad value into the memory chip. It looks harmless.
 
+**Wiped header values.** A 99% healthy PMNN4489A failed its header checksum. Bytes `0x1B` to `0x1E` were `FF`, the checksum was `05`, and `0x20` was `FF`. Three healthy PMNN4489A packs all have `07 44 0B B8`, `A6` and `4C` there. The roman885-85 project has dumps with the same `05`, one of them written by a charger that rebuilt a blank chip's header from the monitor's copy. That copy does not include these bytes, which would explain the loss. Recalculating the checksum alone gives `B8` and hides the damage, so the repair now puts all six bytes back.
+
+**A clock 78 years old.** A 91% healthy PMNN4489A from 2016 had a clock at 28,600 days. Clearing its highest bit gives 3,745, about right for its age. The charger had stored its own dates from the wrong clock, so everything still agreed. Correcting only the clock would put the last charge far in the future, so we left it.
+
 **Truly dead.** An NNTN8128B with 0.5 V at B+ and a clock that stopped years ago. Useful only for testing writes.
 
 ## Lessons from the build (ours)
@@ -69,6 +73,7 @@ Recalculating the checksum instead would have made the wrong value look valid. T
 
 - Whether every failed checksum makes a charger refuse a pack. We have one case.
 - Whether chargers accept a pack after "Prepare for recalibration". The monitor's clock and lifetime counters are not reset by it.
+- What header bytes `0x1B` to `0x1E` mean.
 - The meaning of table entries 68 and 110, and parts of the status record.
 - Whether XTS-series IMPRES packs use the same layout.
 

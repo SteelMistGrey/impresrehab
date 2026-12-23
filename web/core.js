@@ -9,6 +9,8 @@ const Core = (() => {
   // Fixed per-model records seen intact on real batteries, used to undo a flipped bit.
   const KNOWN = {NNTN8128B: {72: '0C03050515790112C00000E0'}, PMNN4069A: {72: '0C03050515750112C0023CA6'},
     NNTN8560A: {72: '0C03050515750112C00000E4'}};
+  // First 33 bytes (header, and the first byte of the model section) of healthy packs, by model.
+  const HEADS = {PMNN4489A: '8D7A01010000C75372049B3DFFFF2BC0680A72FF0187FBFFFFAF2007440BB8A64C'};
   const DAY = 86400000;
   const be = (b, o) => b[o] << 8 | b[o + 1], le = (b, o) => b[o] | b[o + 1] << 8;
   const s16 = v => v > 32767 ? v - 65536 : v;
@@ -112,6 +114,12 @@ const Core = (() => {
     const b = mem && block(mem, 88);
     return b && b.length === 15 && b.slice(1, 13).some(x => x) ? {cycles: be(b, 1), day: be(b, 11), threshold: b[13]} : null;
   }
+  // The known-good header, if this pack lost the values at 0x1B-0x1E that the monitor has no copy of.
+  // Everything the monitor does have a copy of must match that model exactly.
+  function wipedHead(mem, part) {
+    const good = unhex(HEADS[part]);
+    return good.length === 33 && mem.slice(1, 27).every((x, i) => x === good[1 + i]) && mem.slice(27, 31).every(x => x === 255) ? good : null;
+  }
   const badRecords = mem => Object.keys(BLOCKS).filter(v => { const b = locate(mem, +v); return b && !b.ok; });
 
   function diagnose(rom, mem, mon) {
@@ -120,6 +128,7 @@ const Core = (() => {
     else if (mem.every(x => x === 255)) add('BAD', 'blank', 'Memory chip is blank (all FF)');
     else {
       if ((sum(mem.slice(0, 32)) & 255) !== 0x41) add('BAD', 'header', 'Memory header checksum is wrong');
+      if (wipedHead(mem, r.part)) add('BAD', 'wiped', 'Header values are missing (0x1B to 0x1E). A charger may have only partly rebuilt the header');
       const bad = badRecords(mem);
       if (bad.length) add('BAD', 'records', 'Damaged records: ' + bad.map(v => BLOCKS[v]).join(', '));
       if (mem.slice(0x18A).every(x => x === 255)) add('BAD', 'tail', 'Learned-data area is erased; a charger cannot calibrate it');
@@ -144,8 +153,12 @@ const Core = (() => {
         if (v < 4) add('BAD', 'dead', `${v} V at the chip is under 2.0 V per cell: do not charge. Measure B+ with a meter`);
         else if (v < 6) add('BAD', 'low', `${v} V is over-discharged`);
       }
-      if (r.manufactured && r.clock_days > (Date.now() - Date.parse(r.manufactured)) / DAY * 1.1 + 60)
-        add('BAD', 'clock', 'Monitor clock is older than the battery itself');
+      const age = r.manufactured ? (Date.now() - Date.parse(r.manufactured)) / DAY : NaN, idle = r.clock_days - r.last_charge_day;
+      if (r.clock_days > age * 1.1 + 60) {
+        // A charger that stored its own dates from this clock has accepted it.
+        if (r.last_charge_day > 0 && idle >= -1 && idle <= age) add('NOTE', 'clock', 'Monitor clock is older than the battery itself, but the charger\'s dates agree with it. Best left alone');
+        else add('BAD', 'clock', 'Monitor clock is older than the battery itself');
+      }
     }
     if (r.health_pct < 60 && !r.uncalibrated) add('NOTE', 'worn', `Low stored capacity: ${r.health_pct}% of rated`);
     return out;
@@ -184,6 +197,8 @@ const Core = (() => {
         if (!copy || !sane(copy)) throw Error('Header data is damaged and the monitor has no good copy');
         m.set(copy, 1);
       }
+      const head = wipedHead(m, decode(new Uint8Array(8), m, null).part);
+      if (head) for (const i of [0, 27, 28, 29, 30, 32]) if (m[i] === 255) m[i] = head[i];
       m.set(checksum(m.slice(0, 32), 0x41), 0);
       const all = Object.keys(BLOCKS).map(v => locate(m, +v)).filter(b => b && !b.bad);
       for (const v of badRecords(m)) {
