@@ -6,3 +6,5 @@ backups/
 libraries/
 web/preview.html
 __pycache__/
+dist/
+build/

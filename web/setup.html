@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ImpresRehab setup</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#070c10;color:#e8f1f5;font:16px/1.45 system-ui,sans-serif;padding:20px}main{max-width:440px;margin:auto}h1{font-size:22px;margin:4px 0}h1 span,a{color:#5ad7ea}p{color:#a9bbc5;margin:8px 0 16px}.net{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;background:#0f171d;color:inherit;border:1px solid #2a3c47;padding:14px;margin:0 0 8px;font:inherit;cursor:pointer}.net[aria-pressed=true]{border-color:#5ad7ea}.net:disabled{opacity:.6;cursor:default}.net b{overflow-wrap:anywhere;font-weight:600}.net span{color:#a9bbc5;font-size:14px;white-space:nowrap}label{display:block;margin:14px 0 4px}input[type=text],input[type=password]{width:100%;font:inherit;padding:12px;background:#0b1217;color:inherit;border:1px solid #4a606e}.go{width:100%;padding:14px;margin:16px 0 8px;font:600 16px system-ui;background:#5ad7ea;color:#04222a;border:0;cursor:pointer}.go:disabled{background:#1a262e;color:#a9bbc5}.link{background:none;border:0;color:#5ad7ea;font:inherit;padding:10px 0;margin-right:20px;cursor:pointer}#msg{border-left:3px solid #ffb219;padding:8px 12px;margin:14px 0;color:#e8f1f5}#msg.ok{border-color:#0caf26}#msg:empty{display:none}:focus-visible{outline:2px solid #5ad7ea;outline-offset:2px}[hidden]{display:none!important}</style></head><body><main>
+<h1><span>Impres</span>Rehab setup</h1><div id="form"><p>Choose the Wi-Fi network this reader should join. Only 2.4 GHz networks can be used.</p><div id="list" aria-live="polite">Looking for networks</div>
+<button class="link" id="scan" type="button">Scan again</button><button class="link" id="other" type="button">Hidden network</button>
+<form id="f" hidden><div id="nameRow" hidden><label for="name">Network name</label><input id="name" type="text" maxlength="32" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
+<div id="passRow"><label for="pass">Password for <span id="who"></span></label><input id="pass" type="password" maxlength="63" autocomplete="off" autocapitalize="none"><label><input id="show" type="checkbox"> Show password</label></div>
+<button class="go" id="go">Connect</button></form></div><div id="msg" role="status"></div></main>
+<script>
+const $=i=>document.getElementById(i),E=new TextEncoder,hex=s=>[...E.encode(s)].map(x=>x.toString(16).padStart(2,'0')).join(''),wait=t=>new Promise(r=>setTimeout(r,t));
+let pick=null,busy=false;
+const say=(t,ok)=>{$('msg').textContent=t;$('msg').className=ok?'ok':''};
+const get=async(u,o)=>{const c=new AbortController,t=setTimeout(()=>c.abort(),6000);try{const r=await fetch(u,{cache:'no-store',signal:c.signal,...o});if(!r.ok)throw Error(await r.text());return await r.json()}finally{clearTimeout(t)}};
+function choose(n,b){pick=n;document.querySelectorAll('.net').forEach(x=>x.setAttribute('aria-pressed',x===b));$('f').hidden=false;$('nameRow').hidden=!!n.s;$('passRow').hidden=n.k===0;$('who').textContent=n.t||'this network';$('pass').value='';(n.s?$('pass'):$('name')).focus()}
+async function scan(again){$('scan').disabled=true;$('list').textContent='Looking for networks';
+ for(let i=0;i<15;i++){try{const r=await get('/scan'+(again&&!i?'?again=1':''));if(!r.busy){draw(r.nets);break}}catch(e){}await wait(1000);if(i===14)$('list').textContent='No answer. Check that you are still on the ImpresRehab-Setup hotspot, then scan again.'}
+ $('scan').disabled=false}
+function draw(nets){$('list').replaceChildren(...nets.map(n=>{n.t=new TextDecoder().decode(Uint8Array.from(n.s.match(/../g)||[],x=>parseInt(x,16)));const b=document.createElement('button'),t=document.createElement('b'),i=document.createElement('span');b.type='button';b.className='net';t.textContent=n.t;i.textContent=n.k===2?'Not supported':(n.r>-60?'Strong':n.r>-72?'Good':'Weak')+(n.k?'':', open');b.disabled=n.k===2;b.append(t,i);b.onclick=()=>choose(n,b);return b}));if(!nets.length)$('list').textContent='No networks found. Move closer to your router and scan again.'}
+$('scan').onclick=()=>scan(true);$('other').onclick=()=>choose({k:1},null);$('show').onchange=e=>$('pass').type=e.target.checked?'text':'password';
+$('f').onsubmit=async e=>{e.preventDefault();if(busy)return;const s=pick.s||hex($('name').value),p=pick.k===0?'':$('pass').value,n=E.encode(p).length;
+ if(!s||s.length>64)return say('Enter the network name.');if(n&&(n<8||n>63)||!n&&pick.k&&pick.s)return say('Wi-Fi passwords have 8 to 63 characters.');
+ busy=true;$('go').disabled=true;say('Connecting. This can take 20 seconds. If this page closes, the reader has probably connected: rejoin your normal Wi-Fi and open http://impres-console.local');
+ try{await get('/save',{method:'POST',headers:{'X-Impres':'1'},body:new URLSearchParams({s,p:hex(p)})});
+  for(let i=0;i<40;i++){await wait(1000);let r;try{r=await get('/status')}catch(x){continue}
+   if(r.state==='done'){$('form').hidden=true;say('Connected. Now rejoin your normal Wi-Fi and open http://impres-console.local or http://'+r.ip,true);return}
+   if(r.state==='failed'){say(r.why);break}}
+ }catch(x){say(x.message||'No answer. Rejoin the hotspot and try again.')}
+ busy=false;$('go').disabled=false};
+scan(false);
+</script></body></html>

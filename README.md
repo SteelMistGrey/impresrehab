@@ -8,6 +8,18 @@ Some "dead" IMPRES packs have good cells but a damaged record in their memory ch
 
 *Screenshots use published sample data, some with simulated damage.*
 
+## Quick install
+
+1. Download **`impresrehab-1.0.0-full.bin`** from the [latest release](https://github.com/SteelMistGrey/impresrehab/releases/latest).
+2. Write it to a **Seeed Studio XIAO ESP32C3** at address `0x0`, from your [browser](https://espressif.github.io/esptool-js/) or with esptool:
+   ```sh
+   esptool --chip esp32c3 write-flash 0x0 impresrehab-1.0.0-full.bin
+   ```
+3. Join the hotspot **`ImpresRehab-Setup`** (no password) and pick your Wi-Fi on the page that opens.
+4. Open **http://impres-console.local**.
+
+The [how-to](docs/HOWTO.md) covers each step, plus the wiring.
+
 ## What it does
 
 - Reads, logs and backs up each battery when you insert it
@@ -18,7 +30,7 @@ Some "dead" IMPRES packs have good cells but a damaged record in their memory ch
 
 ## Start here
 
-1. **[Build and use it](docs/HOWTO.md)**: parts, wiring, installation, and how to work through a pile of packs
+1. **[Build and use it](docs/HOWTO.md)**: parts, wiring, flashing, Wi-Fi setup, and how to work through a pile of packs
 2. **[Project notes](docs/NOTES.md)**: how the batteries store data, what we learned, and what is still unknown
 3. **[Credits and licences](CREDITS.md)**
 

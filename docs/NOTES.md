@@ -69,6 +69,22 @@ Recalculating the checksum instead would have made the wrong value look valid. T
 - Browsers open spare connections that send nothing. The stock ESP32 web server waits 5 seconds on each, so we close idle ones after a quarter second.
 - `.local` lookups stalled for 5 to 10 seconds from Linux. Announcing the name every 30 seconds helped, but the IP address is still more dependable.
 
+## Firmware and Wi-Fi setup (ours)
+
+| Flash address | Contents | Full file | Update file |
+|---|---|---|---|
+| `0x0` | Bootloader | written | kept |
+| `0x8000` | Partition table | written | kept |
+| `0x9000` | Settings, including Wi-Fi | cleared | kept |
+| `0xE000` | Boot selection | written | kept |
+| `0x10000` | ImpresRehab | written | written |
+| `0x290000` | Battery logs and backups | kept | kept |
+
+- The hotspot answers every name lookup with its own address, so phones find the setup page by themselves.
+- Requests arriving through the hotspot reach only the setup page. The battery controls are not available there.
+- New Wi-Fi details are saved only after they connect, so a mistake cannot lose working ones.
+- The board has one radio, so the hotspot moves to the router's channel while connecting. Phones may drop off at that moment.
+
 ## Still unknown
 
 - Whether every failed checksum makes a charger refuse a pack. We have one case.

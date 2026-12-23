@@ -26,30 +26,58 @@ A charger base is used only as a holder. **Disconnect its circuit board from the
 - **Check the resistor values.** We lost an hour to a 4.7 Ω resistor in place of 4.7 kΩ. It holds the line so firmly that no battery can answer.
 - Power the XIAO from USB only. Do not connect its 5V pin to the charger while USB is plugged in.
 
-## 3. Install
+## 3. Put the firmware on the board
 
-You need [arduino-cli](https://arduino.github.io/arduino-cli/) and Python 3 with `pyserial`. Commands are for Linux; the port name differs on other systems.
+You don't need to compile anything. Download **`impresrehab-1.0.0-full.bin`** from the [latest release](https://github.com/SteelMistGrey/impresrehab/releases/latest). It is for the **Seeed Studio XIAO ESP32C3 only**, and replaces whatever is on the board.
 
-```sh
-git clone https://github.com/SteelMistGrey/impresrehab.git
-cd impresrehab
-pip install pyserial
-arduino-cli core install esp32:esp32 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
-arduino-cli lib install OneWire
-arduino-cli compile -u -p /dev/ttyACM0 -b esp32:esp32:XIAO_ESP32C3 firmware/impres_bridge
-```
+Take any battery out and plug the XIAO into your computer with a USB **data** cable. Then use one of these:
 
-This replaces whatever is on the board. Built and tested with ESP32 core 3.3.8 and OneWire 2.3.8.
+**In a browser** (Chrome or Edge on a computer)
 
-Now set the Wi-Fi. The password goes to the board over USB and is stored there unencrypted. It is not saved in this folder.
+1. Open Espressif's [esptool-js](https://espressif.github.io/esptool-js/) page.
+2. Under *Program*, press **Connect** and pick the XIAO, often shown as "USB JTAG/serial debug unit".
+3. Set the flash address to **`0x0`**, choose the downloaded file, and press **Program**.
+4. When it finishes, unplug the board and plug it back in.
+
+**With esptool**
 
 ```sh
-python3 impres.py wifi
+pip install esptool
+esptool --chip esp32c3 write-flash 0x0 impresrehab-1.0.0-full.bin
 ```
 
-Open **http://impres-console.local**, or the IP address the command prints. The board uses 2.4 GHz only.
+Add `--port` and the port name if it isn't found, such as `--port COM5` or `--port /dev/ttyACM0`. Versions of esptool before 5 use `esptool.py` and `write_flash`.
 
-## 4. Using the page
+**If the board isn't found,** hold its **B** (BOOT) button while plugging in the USB cable, then let go and try again.
+
+You can check the download against `SHA256SUMS.txt` from the same release.
+
+## 4. Connect it to your Wi-Fi
+
+1. On a phone or computer, join the hotspot **`ImpresRehab-Setup`**. It has no password, and appears within about 15 seconds of power-up.
+2. A setup page should open by itself. If it doesn't, go to **http://192.168.4.1**. Stay connected if your phone warns that there is no internet.
+3. Pick your network, type its password, and press **Connect**.
+4. When it says *Connected*, rejoin your normal Wi-Fi and open **http://impres-console.local**, or the address shown on the page.
+
+![Wi-Fi setup page](screenshots/wifi-setup.png)
+
+- **2.4 GHz only.** The board cannot see 5 GHz networks, or join ones that need a user name.
+- **The page may close while connecting,** because the hotspot changes channel to match your router. If the hotspot is gone a minute later, it worked.
+- **A wrong password is not saved.** The hotspot stays open so you can try again.
+- **To change Wi-Fi later,** hold the **B** (BOOT) button for 3 seconds while the board is running. The hotspot also opens by itself if the saved network can't be found for 90 seconds after power-up.
+- **Set it up somewhere you trust.** The hotspot is open, so while you use the setup page someone nearby could pick up the Wi-Fi password you type, or change the settings themselves. It closes once the board is connected. Your Wi-Fi password is stored on the board unencrypted.
+
+## 5. Update later
+
+Download `impresrehab-…-update.bin` and write it to **`0x10000`** instead. This keeps your Wi-Fi settings, battery logs and backups:
+
+```sh
+esptool --chip esp32c3 write-flash 0x10000 impresrehab-1.0.0-update.bin
+```
+
+Writing the full file again keeps the logs and backups but clears the Wi-Fi settings. **Don't choose "erase flash"** in any tool unless you want to lose every stored backup.
+
+## 6. Using the page
 
 **Battery bay.** Insert a battery and wait a few seconds. It is read, logged and backed up automatically.
 
@@ -98,7 +126,7 @@ It also works on a phone:
 
 <img src="screenshots/phone.png" alt="Phone layout" width="300">
 
-## 5. Working through a pile of dead packs
+## 7. Working through a pile of dead packs
 
 1. **Look.** Recycle anything swollen, leaking or damaged.
 2. **Measure B+ to (−)** and add it as a note.
@@ -116,7 +144,7 @@ It also works on a phone:
 6. **Let the charger recondition it.** This measures the real capacity and can take many hours. Stay nearby.
 7. **Read it again** and compare.
 
-## 6. When nothing happens
+## 8. When nothing happens
 
 | Tools check says | Try |
 |---|---|
@@ -127,20 +155,35 @@ It also works on a phone:
 
 If `impres-console.local` is slow or not found, use the IP address. `python3 impres.py pulse` shows how the data line reacts.
 
-## 7. Command line tools
+## 9. Command line tools
 
-The same firmware answers over USB:
+The same firmware answers over USB. These need Python 3, `pip install pyserial` and a copy of this project:
 
 ```sh
 python3 impres.py read                     # save a dump and decode it
 python3 impres.py diagnose dumps/FILE.txt  # list faults
+python3 impres.py wifi                     # set the Wi-Fi without the hotspot
 python3 watch.py                           # log batteries one after another
 python3 impres_write.py restore FILE.txt   # write a backup to the same battery
 ```
 
 Downloads from the page use the same format as `dumps/`. Both `dumps/` and `backups/` are ignored by git, because they contain battery serial numbers.
 
-## 8. Changing the page
+## 10. Build it yourself
+
+You need [arduino-cli](https://arduino.github.io/arduino-cli/) and Python 3. Built and tested with ESP32 core 3.3.8 and OneWire 2.3.8.
+
+```sh
+git clone https://github.com/SteelMistGrey/impresrehab.git
+cd impresrehab
+arduino-cli core install esp32:esp32 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+arduino-cli lib install OneWire
+arduino-cli compile -u -p /dev/ttyACM0 -b esp32:esp32:XIAO_ESP32C3 firmware/impres_bridge
+```
+
+`./make_release.sh` builds the two ready-to-flash files into `dist/`.
+
+## 11. Changing the page
 
 ```sh
 python3 web/build.py         # rebuild firmware/impres_bridge/page.h, then flash again
