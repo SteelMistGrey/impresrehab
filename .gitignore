@@ -1,0 +1,8 @@
+# Private: real battery data, board flash images (may hold Wi-Fi passwords)
+dumps/
+backups/
+*.bin
+# Fetched or generated
+libraries/
+web/preview.html
+__pycache__/

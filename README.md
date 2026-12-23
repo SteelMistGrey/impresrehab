@@ -1,0 +1,49 @@
+# ImpresRehab
+
+Read, diagnose and repair the data inside Motorola IMPRES two-way radio batteries, using a small ESP32 board and a web page it serves itself.
+
+Some "dead" IMPRES packs have good cells but a damaged record in their memory chip, and the charger refuses them. ImpresRehab finds that damage, backs the battery up, and repairs it. In our first case, one flipped bit was the only fault found: the charger did not recognize the pack before the repair, and started reconditioning it afterwards.
+
+![Battery bay showing a pack that needs repair](docs/screenshots/needs-repair.png)
+
+*Screenshots use published sample data, some with simulated damage.*
+
+## What it does
+
+- Reads, logs and backs up each battery when you insert it
+- Shows health, capacity, voltage, cycles, age, faults and a plain verdict
+- Repairs damaged records, clears end-of-service marks and error counters, and restores backups
+- Keeps a history and notes for every battery, with a CSV export
+- Backs up before every write, verifies it, and puts the original back if anything is wrong
+
+## Start here
+
+1. **[Build and use it](docs/HOWTO.md)**: parts, wiring, installation, and how to work through a pile of packs
+2. **[Project notes](docs/NOTES.md)**: how the batteries store data, what we learned, and what is still unknown
+3. **[Credits and licences](CREDITS.md)**
+
+## Safety
+
+**This changes data, not cells.** It cannot fix worn or over-discharged cells, and it does not charge anything.
+
+- Do not charge a lithium pack that is swollen, leaking, damaged or deeply discharged. It can catch fire.
+- Measure B+ with a multimeter. The voltage on the page is measured at the chip and can be wrong on a dead pack.
+- Stay with a repaired pack during its first charge, on a surface that will not burn.
+- Do not rely on a repaired pack for emergency or safety work until a genuine IMPRES charger has measured it. Modified packs should not be used where an intrinsically safe battery is required.
+- The page has no login. Anyone on your network can use it, so keep it on a network you trust.
+
+## Status
+
+| Feature | Tested on |
+|---|---|
+| Reading, logging and backups | Real batteries: PMNN4069A and NNTN8128B |
+| Decoding | Four published dumps with matching radio reports, plus a check of the Python and browser versions against each other |
+| Repair checksums, including one flipped bit | One real NNTN8128B, then accepted by its charger |
+| Clear end-of-service mark | One real NNTN8128B over USB, then restored |
+| Clear error counters, restore from the page | Logic only, not yet on a battery |
+| Fix lifetime counters | Saved data only, not yet on a battery |
+| Prepare for recalibration | Saved data only. **Experimental** |
+
+## Licence
+
+[MIT](LICENSE). Made by [SteelMistGrey](https://github.com/SteelMistGrey), with code written by Claude (Anthropic). Not affiliated with or endorsed by Motorola Solutions. MOTOROLA, IMPRES and MOTOTRBO are trademarks of their owners.

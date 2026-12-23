@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 820" width="1280" height="820" font-family="system-ui,'Noto Sans',sans-serif" font-size="18" fill="#17242c">
+<title>IMPRES battery reader wiring: XIAO ESP32C3 to battery contacts</title>
+<rect width="1280" height="820" fill="#fff"/>
+<text x="50" y="52" font-size="28" font-weight="700">IMPRES battery reader wiring</text>
+<text x="50" y="82" fill="#4c5f6b">XIAO ESP32C3 to an XPR-series battery base. This is the version that worked.</text>
+<rect x="170" y="150" width="230" height="400" rx="14" fill="#eef3f6" stroke="#4c5f6b" stroke-width="2"/>
+<rect x="240" y="128" width="90" height="46" rx="8" fill="#c9d3d9" stroke="#4c5f6b" stroke-width="2"/><text x="285" y="157" text-anchor="middle" font-size="16">USB-C</text>
+<text x="285" y="350" text-anchor="middle" font-weight="700">XIAO</text><text x="285" y="374" text-anchor="middle" font-weight="700">ESP32C3</text><text x="285" y="398" text-anchor="middle" font-size="15" fill="#4c5f6b">top view</text>
+<path d="M400 260H1000" fill="none" stroke="#30393f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M170 410H110V610H560V420H1000" fill="none" stroke="#1769c2" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M400 310H820" fill="none" stroke="#c62f2f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M680 310V328M680 392V420" fill="none" stroke="#c62f2f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M820 310V328" fill="none" stroke="#c62f2f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M820 392V405A15 15 0 0 1 820 435V530H1000" fill="none" stroke="#c46a00" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="665" y="328" width="30" height="64" rx="4" fill="#fff" stroke="#17242c" stroke-width="3"/><text x="706" y="367" font-weight="700">4.7kΩ</text>
+<rect x="805" y="328" width="30" height="64" rx="4" fill="#fff" stroke="#17242c" stroke-width="3"/><text x="846" y="367" font-weight="700">5.6kΩ</text>
+<circle cx="680" cy="310" r="8" fill="#c62f2f"/><circle cx="680" cy="420" r="8" fill="#1769c2"/>
+<circle cx="170" cy="210" r="9" fill="#fff" stroke="#8798a3" stroke-width="2"/><text x="190" y="216" text-anchor="start" fill='#6b7d88'>D0</text>
+<circle cx="400" cy="210" r="9" fill="#fff" stroke="#8798a3" stroke-width="2"/><text x="380" y="216" text-anchor="end" fill='#6b7d88'>5V</text>
+<circle cx="170" cy="260" r="9" fill="#fff" stroke="#8798a3" stroke-width="2"/><text x="190" y="266" text-anchor="start" fill='#6b7d88'>D1</text>
+<circle cx="400" cy="260" r="9" fill="#30393f" stroke="#30393f" stroke-width="2"/><text x="380" y="266" text-anchor="end" font-weight='700'>GND</text>
+<circle cx="170" cy="310" r="9" fill="#fff" stroke="#8798a3" stroke-width="2"/><text x="190" y="316" text-anchor="start" fill='#6b7d88'>D2</text>
+<circle cx="400" cy="310" r="9" fill="#c62f2f" stroke="#c62f2f" stroke-width="2"/><text x="380" y="316" text-anchor="end" font-weight='700'>3V3</text>
+<circle cx="170" cy="360" r="9" fill="#fff" stroke="#8798a3" stroke-width="2"/><text x="190" y="366" text-anchor="start" fill='#6b7d88'>D3</text>
+<circle cx="400" cy="360" r="9" fill="#fff" stroke="#8798a3" stroke-width="2"/><text x="380" y="366" text-anchor="end" fill='#6b7d88'>D10</text>
+<circle cx="170" cy="410" r="9" fill="#1769c2" stroke="#1769c2" stroke-width="2"/><text x="190" y="416" text-anchor="start" font-weight='700'>D4</text>
+<circle cx="400" cy="410" r="9" fill="#fff" stroke="#8798a3" stroke-width="2"/><text x="380" y="416" text-anchor="end" fill='#6b7d88'>D9</text>
+<circle cx="170" cy="460" r="9" fill="#fff" stroke="#8798a3" stroke-width="2"/><text x="190" y="466" text-anchor="start" fill='#6b7d88'>D5</text>
+<circle cx="400" cy="460" r="9" fill="#fff" stroke="#8798a3" stroke-width="2"/><text x="380" y="466" text-anchor="end" fill='#6b7d88'>D8</text>
+<circle cx="170" cy="510" r="9" fill="#fff" stroke="#8798a3" stroke-width="2"/><text x="190" y="516" text-anchor="start" fill='#6b7d88'>D6</text>
+<circle cx="400" cy="510" r="9" fill="#fff" stroke="#8798a3" stroke-width="2"/><text x="380" y="516" text-anchor="end" fill='#6b7d88'>D7</text>
+<rect x="1000" y="180" width="230" height="500" rx="14" fill="#eef3f6" stroke="#4c5f6b" stroke-width="2"/><text x="1115" y="216" text-anchor="middle" font-weight="700">Battery contacts</text>
+<rect x="988" y="245" width="24" height="30" rx="3" fill="#30393f" stroke="#30393f" stroke-width="2"/><text x="1030" y="266" font-weight="700">(−)</text><text x="1115" y="266" fill="#4c5f6b" font-size="16">ground</text>
+<rect x="988" y="405" width="24" height="30" rx="3" fill="#1769c2" stroke="#1769c2" stroke-width="2"/><text x="1030" y="426" font-weight="700">DATA</text><text x="1115" y="426" fill="#4c5f6b" font-size="16">1-Wire</text>
+<rect x="988" y="515" width="24" height="30" rx="3" fill="#c46a00" stroke="#c46a00" stroke-width="2"/><text x="1030" y="536" font-weight="700">ENABLE</text><text x="1115" y="536" fill="#4c5f6b" font-size="16"></text>
+<rect x="988" y="615" width="24" height="30" rx="3" fill="#fff" stroke="#8798a3" stroke-width="2"/><text x="1030" y="636" font-weight="700">B+</text><text x="1115" y="636" fill="#4c5f6b" font-size="16">leave open</text>
+<path d="M940 616l28 28M968 616l-28 28" stroke="#c62f2f" stroke-width="5" stroke-linecap="round"/><text x="922" y="637" text-anchor="end" font-weight="700" fill="#a81f1f">Never connect B+ to the XIAO</text>
+<text x="470" y="248" font-size="16" fill="#30393f">Ground</text><text x="430" y="336" font-size="16" fill="#a81f1f">3.3 V</text><text x="130" y="598" font-size="16" fill="#1769c2">Data, D4 straight to the contact</text>
+<g font-size="17"><text x="50" y="718">• Power the XIAO from USB only. Leave its 5V pin empty and the charger's 12 V off.</text>
+<text x="50" y="748">• Resistors are kilohms: 4.7k is yellow-violet-red, 5.6k is green-blue-red (4-band). 4.7 Ω will not work.</text>
+<text x="50" y="778">• The Enable wire crosses over Data without touching it. Check the contact order with a meter on any other base.</text></g></svg>

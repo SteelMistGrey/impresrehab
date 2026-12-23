@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>ImpresRehab</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M5 1h6v2h2v12H3V3h2z' fill='%2355d6e8'/></svg>">
+<style>
+:root{--bg:#080d12;--panel:#0f171e;--raise:#16212a;--line:#253541;--ink:#e8f1f5;--dim:#9db0bc;--accent:#55d6e8;--track:#1c3039;
+--good:#0aac23;--warning:#fbb315;--serious:#f18a59;--critical:#dc3c3d;--mono:ui-monospace,"Cascadia Code","SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg) radial-gradient(900px 420px at 18% -80px,#12303a 0,transparent 70%) no-repeat;color:var(--ink);font:15px/1.5 system-ui,"Segoe UI",sans-serif}
+button,input{font:inherit;color:inherit}
+h1,h2,h3,p{margin:0}
+h2{font-size:15px;font-weight:600}
+.num,code{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.dim{color:var(--dim)}.small{font-size:13px}
+header{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;padding:14px 24px;border-bottom:1px solid var(--line)}
+h1{font-size:18px;font-weight:650;letter-spacing:.02em}
+h1 span{color:var(--accent)}
+nav{display:flex;gap:4px}
+nav button{background:none;border:0;border-bottom:2px solid transparent;padding:8px 12px;color:var(--dim);cursor:pointer}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--accent)}
+#link{margin-left:auto;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--dim)}
+main{max-width:1320px;margin:0 auto;padding:20px 24px 60px}
+.bay{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:20px;align-items:start}
+.stack{display:grid;gap:20px;min-width:0}
+.panel{background:var(--panel);border:1px solid var(--line);padding:18px;position:relative;min-width:0}
+.unit::before,.unit::after{content:"";position:absolute;width:18px;height:18px;border:2px solid var(--accent);pointer-events:none}
+.unit::before{left:-1px;top:-1px;border-right:0;border-bottom:0}.unit::after{right:-1px;bottom:-1px;border-left:0;border-top:0}
+.panel>h2{margin-bottom:12px}
+.ring{display:block;width:min(250px,80%);margin:4px auto 0}
+.ring text{fill:var(--ink);text-anchor:middle}
+.id{text-align:center}
+.id .part{font:600 24px/1.3 var(--mono)}
+.badge{display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.badge i,.find i{flex:none;font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font:700 13px/1 system-ui;background:var(--c);color:#fff}
+[data-s=warning]{--c:var(--warning)}[data-s=good]{--c:var(--good)}[data-s=serious]{--c:var(--serious)}[data-s=critical]{--c:var(--critical)}[data-s=note]{--c:#3d5563}
+[data-s=warning] i,[data-s=serious] i{color:#0b0b0b}
+.verdict{margin:14px 0 0;padding:12px 14px;background:var(--raise);border:1px solid var(--c);text-align:left}
+dl.stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);margin:18px 0 0}
+dl.stats div{background:var(--panel);padding:10px 12px;min-width:0}
+dl.stats div:last-child:nth-child(odd){grid-column:1/-1}
+dt{font-size:13px;color:var(--dim)}dd{margin:0;font-size:18px;font-weight:600}dd small{font-size:13px;font-weight:400;color:var(--dim)}
+.find{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.find:first-of-type{border:0}
+.acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.act{display:flex;flex-direction:column;gap:6px;background:var(--raise);border:1px solid var(--line);padding:14px}
+.act p{flex:1;font-size:13px;color:var(--dim)}
+.btn{background:transparent;border:1px solid var(--accent);color:var(--accent);padding:7px 14px;cursor:pointer;min-height:38px}
+.btn:hover:not(:disabled){background:#55d6e81f}
+.btn.go{background:var(--accent);color:#06181c;font-weight:600}
+.btn:disabled{border-color:var(--line);color:var(--dim);cursor:not-allowed}
+.btn.go:disabled{background:var(--raise);border-color:#4a606e;color:var(--dim)}
+.btn.plain{border-color:var(--line);color:var(--ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.spread{justify-content:space-between}
+input[type=text],input[type=number]{background:var(--bg);border:1px solid #4a606e;padding:7px 10px;min-height:38px;min-width:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-weight:500;color:var(--dim);font-size:13px;white-space:nowrap}
+th,td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td.num{white-space:nowrap}
+#log{list-style:none;margin:0;padding:0;max-height:340px;overflow:auto}
+#log li{display:grid;grid-template-columns:180px 80px 1fr;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
+.bars{display:flex;align-items:flex-end;gap:2px;height:110px;border-bottom:1px solid #4a606e;margin-top:10px}
+.bars button{flex:1;height:100%;display:flex;align-items:flex-end;background:none;border:0;padding:0;cursor:default}
+.bars span{width:100%;background:var(--accent);border-radius:4px 4px 0 0}
+.bars button:hover span,.bars button:focus span{background:#a5ecf6}
+.axis{display:flex;justify-content:space-between;font-size:12px;color:var(--dim)}
+.read{min-height:20px;font-size:13px}
+.hex{font:13px/1.7 var(--mono);white-space:pre;overflow:auto;max-height:420px}
+.hex mark{background:none;color:var(--accent)}.hex b{color:var(--serious);font-weight:400}
+.empty{text-align:center;padding:60px 20px}
+.empty svg{width:120px;opacity:.9}.empty h2{font-size:22px;margin:14px 0 6px}
+.empty p{max-width:52ch;margin:0 auto;color:var(--dim)}
+footer{border-top:1px solid var(--line);padding:18px 24px 28px;text-align:center;font-size:13px;color:var(--dim)}footer a{color:var(--accent)}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--accent);padding:22px;width:min(640px,calc(100vw - 32px));max-height:88vh;overflow:auto}
+dialog::backdrop{background:#04080bd0}
+dialog h2{font-size:19px;margin-bottom:8px}dialog>*+*{margin-top:14px}
+.diff{max-height:220px;overflow:auto;background:var(--bg);border:1px solid var(--line);padding:10px;font:13px/1.6 var(--mono);overflow-wrap:anywhere}
+.warn{border-left:3px solid var(--warning);padding-left:12px}
+label.check{display:flex;gap:10px;align-items:flex-start}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--raise);border:1px solid var(--c,var(--accent));padding:12px 18px;max-width:min(620px,calc(100vw - 32px));z-index:9}
+.scan{animation:s 2.4s ease-in-out infinite}@keyframes s{0%,100%{transform:translateY(0)}50%{transform:translateY(58px)}}
+@media(prefers-reduced-motion:reduce){.scan{animation:none}}
+@media(max-width:860px){.bay{grid-template-columns:minmax(0,1fr)}header,main{padding-left:16px;padding-right:16px}#link{margin-left:0}#log li{grid-template-columns:1fr auto}#log li span:last-child{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header>
+  <h1><span>Impres</span>Rehab</h1>
+  <nav role="tablist" aria-label="Sections">
+    <button role="tab" data-tab="bay" aria-selected="true">Battery bay</button>
+    <button role="tab" data-tab="fleet" aria-selected="false">All batteries</button>
+    <button role="tab" data-tab="tools" aria-selected="false">Tools</button>
+  </nav>
+  <div id="link" role="status"><span>Connecting</span></div>
+</header>
+<main>
+  <section id="tab-bay">
+    <div id="empty" class="panel unit empty">
+      <svg viewBox="0 0 60 90" fill="none" stroke="#55d6e8" stroke-width="2" aria-hidden="true"><path d="M20 4h20v7h12v75H8V11h12z"/><path class="scan" d="M12 20h36" stroke-width="3"/></svg>
+      <h2>Insert a battery</h2>
+      <p>It is read and logged automatically, and its data is backed up. Keep charger power off, and skip any pack that is swollen, leaking or damaged.</p>
+    </div>
+    <div id="bay" class="bay" hidden>
+      <div class="stack">
+        <div class="panel unit">
+          <svg class="ring" id="ring" viewBox="0 0 200 178" role="img"></svg>
+          <div class="id"><div class="part" id="part"></div><div class="num dim small" id="serial"></div></div>
+          <div class="verdict" id="verdict"></div>
+          <dl class="stats" id="stats"></dl>
+        </div>
+        <div class="panel"><h2>Findings</h2><div id="finds"></div></div>
+      </div>
+      <div class="stack">
+        <div class="panel">
+          <h2>Backup and refurbish</h2>
+          <div class="acts" id="acts"></div>
+          <p class="small dim" style="margin-top:12px">Every write saves a backup first, checks the result, and puts the original back if anything is wrong. These actions change stored records only. They do not charge or repair cells.</p>
+        </div>
+        <div class="panel"><h2>Backups on this console</h2><div class="scroll" id="snaps"></div></div>
+        <div class="panel">
+          <h2>History</h2>
+          <form class="row" id="note">
+            <input type="number" id="bplus" step="0.01" min="0" max="20" placeholder="B+ volts" aria-label="Measured B+ voltage" style="width:110px">
+            <input type="text" id="text" maxlength="240" placeholder="Note, such as charger light or new cells" aria-label="Note" style="flex:1 1 200px">
+            <button class="btn">Add note</button>
+          </form>
+          <ul id="log" style="margin-top:14px"></ul>
+        </div>
+        <div class="panel"><h2>Charging habits</h2><div class="charts" id="charts"></div></div>
+        <details class="panel"><summary>All decoded values and raw memory</summary>
+          <div class="scroll" style="margin-top:12px"><table id="all"></table></div>
+          <p class="small dim" style="margin:14px 0 6px">Memory chip, 512 bytes. Known records are highlighted; damaged ones are orange.</p>
+          <div class="hex" id="hex" tabindex="0"></div>
+        </details>
+      </div>
+    </div>
+  </section>
+  <section id="tab-fleet" hidden>
+    <div class="panel">
+      <div class="row spread" style="margin-bottom:12px"><h2>All batteries</h2>
+        <div class="row"><button class="btn plain" id="csv">Download table (CSV)</button><button class="btn plain" id="reload">Refresh</button></div></div>
+      <div class="scroll" id="fleet"></div>
+    </div>
+  </section>
+  <section id="tab-tools" hidden>
+    <div class="stack">
+      <div class="panel"><h2>Data line check</h2><p class="dim">Shows whether the pull-up, wiring and battery chip respond.</p>
+        <div class="row" style="margin-top:12px"><button class="btn" id="line">Run check</button><span id="lineout" role="status"></span></div></div>
+      <div class="panel"><h2>Console</h2><dl class="stats" id="sys" style="margin:0"></dl></div>
+    </div>
+  </section>
+</main>
+<footer>ImpresRehab, made by <a href="https://github.com/SteelMistGrey" target="_blank" rel="noopener noreferrer">SteelMistGrey</a>. <a href="https://github.com/SteelMistGrey/impresrehab" target="_blank" rel="noopener noreferrer">Source, guide and credits</a>. Not affiliated with Motorola Solutions.</footer>
+<dialog id="dlg" aria-labelledby="dlgt"></dialog>
+<div id="toast" role="alert" hidden></div>
+<input type="file" id="file" accept=".txt,text/plain" hidden>
+<script>
+/*CORE*/
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids.filter(k => k != null)); return n; };
+const ICON = {good: '✓', warning: '!', serious: '!', critical: '×', note: 'i'};
+const when = t => t ? new Date(t * 1000).toLocaleString([], {dateStyle: 'medium', timeStyle: 'short'}) : 'Time unknown';
+let S = {rev: ''}, busy = false, fails = 0, shown = '';
+
+async function api(path, body) {
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), body ? 25000 : 9000);
+  try {
+    const r = await fetch(path, body ? {method: 'POST', headers: {'X-Impres': '1'}, body: new URLSearchParams(body), signal: ctl.signal} : {signal: ctl.signal});
+    const text = await r.text();
+    if (r.ok) return text;
+    let msg = `Console error ${r.status}`;
+    try { msg = JSON.parse(text).error || msg; } catch {}
+    throw Error(msg);
+  } catch (e) {
+    throw e.name === 'AbortError' || e instanceof TypeError ? Error('The console did not answer. The Wi-Fi signal may be weak') : e;
+  } finally { clearTimeout(timer); }
+}
+const get = async p => JSON.parse(await api(p));
+let toastTimer;
+function toast(msg, s = 'good') {
+  const t = $('toast'); t.dataset.s = s; t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, s === 'good' ? 5000 : 12000);
+}
+function save(name, text, type = 'text/plain') {
+  const a = el('a', {href: URL.createObjectURL(new Blob([text], {type})), download: name});
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const badge = (s, text) => { const b = el('span', {className: 'badge'}, el('i', {textContent: ICON[s]}), text); b.dataset.s = s; return b; };
+
+// ---------- polling ----------
+async function poll() {
+  if (!busy && !document.hidden) try {
+    const n = await get('/api/state?rev=' + (S.rev ?? ''));
+    if (n.here && n.rev === S.rev && !n.mem) n.mem = S.mem;
+    S = n; fails = 0;
+    if (!n.now) api('/api/time', {t: Math.floor(Date.now() / 1000)}).catch(() => {});
+    render();
+  } catch { if (++fails > 1) $('link').replaceChildren(badge('critical', 'No answer from the console')); }
+  setTimeout(poll, 2000);
+}
+function render() {
+  const pct = S.total ? Math.round(100 * S.used / S.total) : 0;
+  $('link').replaceChildren(badge(S.rssi > -75 ? 'good' : 'warning', S.rssi > -75 ? 'Connected' : 'Weak Wi-Fi'),
+    el('span', {textContent: `${S.ssid} ${S.rssi} dBm`}), el('span', {textContent: S.fs ? `Storage ${pct}% used` : 'Storage unavailable'}));
+  $('sys').replaceChildren(...stat([['Address', S.ip], ['Network', S.ssid], ['Signal', S.rssi + ' dBm'], ['Clock', when(S.now)],
+    ['Storage', `${Math.round(S.used / 1024)} of ${Math.round(S.total / 1024)} KB`], ['Free memory', Math.round(S.heap / 1024) + ' KB'], ['Running for', `${Math.floor(S.up / 3600)} h ${Math.floor(S.up / 60) % 60} min`]]));
+  $('empty').hidden = S.here; $('bay').hidden = !S.here;
+  if (!S.here) { shown = ''; return; }
+  const rom = C(S.e), mem = C(S.mem), mon = C(S.mon), r = Core.decode(rom, mem, mon), f = Core.diagnose(rom, mem, mon);
+  live(r, f);
+  const key = S.rev + S.id;
+  if (key !== shown) { shown = key; actions(mem, mon, r); details(r, mem); records(); }
+}
+const C = h => h ? Core.unhex(h) : null;
+const stat = rows => rows.map(([k, v, u]) => el('div', {}, el('dt', {textContent: k}), el('dd', {textContent: v ?? 'Unknown'}, v != null && u ? el('small', {textContent: ' ' + u}) : null)));
+
+function live(r, f) {
+  const h = r.uncalibrated ? null : r.health_pct, sev = h == null ? 'note' : h >= 80 ? 'good' : h >= 60 ? 'warning' : 'critical';
+  const arc = (p, w, c) => { const a0 = Math.PI * .8, a1 = a0 + Math.PI * 1.4 * p / 100, P = a => `${100 + 78 * Math.cos(a)} ${100 + 78 * Math.sin(a)}`;
+    return `<path d="M${P(a0)}A78 78 0 ${p > 71.4 ? 1 : 0} 1 ${P(a1)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`; };
+  let ticks = '';
+  for (let i = 0; i <= 28; i++) { const a = Math.PI * (.8 + 1.4 * i / 28), k = i % 7 ? 91 : 88;
+    ticks += `<path d="M${100 + k * Math.cos(a)} ${100 + k * Math.sin(a)}L${100 + 95 * Math.cos(a)} ${100 + 95 * Math.sin(a)}" stroke="#4a606e"/>`; }
+  $('ring').innerHTML = ticks + arc(100, 10, 'var(--track)') + (h ? arc(Math.max(1, h), 10, `var(--${sev})`) : '') +
+    `<text x="100" y="112" font-size="44" font-weight="650">${h == null ? '--' : h + '%'}</text><text x="100" y="136" font-size="13" style="fill:var(--dim)">${r.uncalibrated ? 'Not calibrated' : 'Health'}</text>`;
+  $('ring').setAttribute('aria-label', h == null ? 'Health unknown' : `Health ${h} percent`);
+  $('part').textContent = r.part || 'Unknown model'; $('serial').textContent = 'Serial ' + S.id;
+  const [s, title, text] = Core.verdict(r, f), v = $('verdict');
+  v.dataset.s = s; v.replaceChildren(badge(s, title), el('p', {className: 'small', textContent: text}));
+  const age = r.manufactured ? (Date.now() - Date.parse(r.manufactured)) / 31556952000 : null;
+  $('stats').replaceChildren(...stat([['Voltage at chip', r.voltage_v?.toFixed(2), 'V'], ['Charge', r.charge_pct == null ? null : r.voltage_v < 6 || r.uncalibrated ? 'Unreliable' : r.charge_pct + '%', r.voltage_v < 6 || r.uncalibrated ? '' : 'of rated'],
+    ['Last measured capacity', r.uncalibrated ? null : r.potential_mah, 'mAh'], ['Rated', r.rated_mah, 'mAh'], ['Charge cycles', r.impres_charge_cycles], ['Reconditioned', r.recondition_cycles, 'times'],
+    ['Temperature', r.temperature_c?.toFixed(1), '°C'], ['Current', r.current_ma, 'mA'], ['Made', r.manufactured], ['Age', age?.toFixed(1), 'years']]));
+  const items = [...f, ...r.warnings.map(text => ({sev: 'NOTE', text}))];
+  $('finds').replaceChildren(...(items.length ? items.map(x => { const d = el('div', {className: 'find'}, el('i', {textContent: x.sev === 'BAD' ? '!' : 'i'}), el('span', {textContent: x.text})); d.dataset.s = x.sev === 'BAD' ? 'warning' : 'note'; return d; })
+    : [el('p', {className: 'dim', textContent: 'Nothing wrong found in the stored data.'})]));
+}
+
+// ---------- actions ----------
+const ABOUT = {
+  eos: 'Removes the mark a charger sets when capacity falls below its threshold. A charger can set it again.',
+  errors: 'Sets the stored clock, charge and discharge error counts to zero.',
+  repair: 'Recalculates checksums, and restores the header from the monitor chip if needed. A single flipped bit is corrected when the right value is known for that model; other damaged values stay wrong.',
+  recal: 'For packs with new cells. Clears learned capacity, cycle counts, charge history, errors and the end-of-service mark, so an IMPRES charger can measure it again.'};
+const RISK = {
+  repair: 'This makes damaged records look valid again. Unless the change shown above corrects the damaged value itself, that value may still be wrong.',
+  recal: 'Experimental: not yet tested on one of your batteries. The pack will report no health until an IMPRES charger completes a full supervised cycle. The monitor chip\'s own lifetime counters are not reset.'};
+function card(title, text, label, fn, off) {
+  return el('div', {className: 'act'}, el('h3', {textContent: title, style: 'font-size:15px'}), el('p', {textContent: off || text}), el('button', {className: 'btn', textContent: label, disabled: !!off, onclick: fn}));
+}
+function actions(mem, mon) {
+  const none = mem ? '' : 'The memory chip was not read.';
+  const cards = [
+    card('Read again', 'Reads both chips now and refreshes every value.', 'Read battery', () => run(async () => { await api('/api/read', {id: S.id}); toast('Battery read'); })),
+    card('Back up', 'Saves the full memory on this console. You can download it below.', 'Save backup', () => run(async () => { const n = JSON.parse(await api('/api/backup', {id: S.id})).n; toast(`Backup #${n + 1} saved`); records(); }), none),
+    card('Restore from file', 'Writes back a backup file you downloaded from this same battery.', 'Choose file', () => $('file').click(), none)];
+  for (const [op, {title}] of Object.entries(Core.OPS)) {
+    let image, off = none;
+    if (mem) try { image = Core.plan(op, mem, mon); if (!Core.changes(mem, image).length) off = {eos: 'No end-of-service mark is set.', errors: 'All error counters are already zero.', repair: 'All checksums are already correct.', recal: 'Already prepared for calibration.'}[op]; }
+    catch (e) { off = e.message + '.'; }
+    cards.push(card(title, ABOUT[op], title, () => confirmWrite(title, image, RISK[op]), off));
+  }
+  let fix, off = none || (mon ? '' : 'The monitor chip was not read.');
+  if (!off) try { fix = Core.counterFix(mem, mon); } catch (e) { off = e.message + '.'; }
+  cards.push(card('Fix lifetime counters', 'Replaces an impossible charge or discharge total with an estimate from the other one. Writes to both chips.', 'Fix lifetime counters',
+    () => confirmWrite('Fix lifetime counters', fix.image, 'New: this is the first action that writes to the monitor chip. The new total is an estimate, and only affects a statistic.', {
+      path: '/api/counter', params: {page: Core.hex(mon.slice(56, 64)), cca: fix.cca, dca: fix.dca},
+      lines: [fix.was[0] !== fix.cca && `Monitor chip, charge total: ${fix.was[0]} → ${fix.cca}`, fix.was[1] !== fix.dca && `Monitor chip, discharge total: ${fix.was[1]} → ${fix.dca}`, (mon[0] & 3) !== 3 && 'Monitor chip, current measurement: off → on'].filter(Boolean)}), off));
+  $('acts').replaceChildren(...cards);
+}
+async function run(fn) {
+  if (busy) return toast('Another action is still running', 'warning');
+  busy = true; document.body.style.cursor = 'progress';
+  try { await fn(); } catch (e) { toast(e.message, 'critical'); }
+  busy = false; document.body.style.cursor = '';
+}
+function confirmWrite(title, image, risk, extra = {path: '/api/write', params: {}, lines: []}) {
+  const base = C(S.mem), id = S.id, diff = Core.changes(base, image), n = diff.reduce((a, d) => a + d.to.length, 0), d = $('dlg');
+  if (!n && !extra.lines.length) return toast('The battery already matches. Nothing to write', 'warning');
+  const go = el('button', {className: 'btn go', textContent: extra.lines.length ? 'Write changes' : `Write ${n} byte${n > 1 ? 's' : ''}`, disabled: !!risk});
+  const cancel = el('button', {className: 'btn plain', textContent: 'Cancel', onclick: () => d.close()});
+  go.onclick = async () => {
+    go.disabled = cancel.disabled = true; go.textContent = 'Writing. Keep the battery still';
+    await run(async () => {
+      try { const r = JSON.parse(await api(extra.path, {...extra.params, id, label: title, base: Core.hex(base), image: Core.hex(image)})); toast(`${title}: done and verified. Safety backup is #${r.backup}`); }
+      finally { S.rev = ''; }
+    });
+    d.close();
+  };
+  d.replaceChildren(el('h2', {id: 'dlgt', textContent: title}),
+    el('p', {}, 'Battery ', el('code', {textContent: id}), `. ${n} byte${n === 1 ? '' : 's'} will change in the memory chip${extra.lines.length ? ', plus the monitor chip values below' : ''}.`),
+    el('div', {className: 'diff', tabIndex: 0}, ...extra.lines.map(t => el('div', {textContent: t})), ...diff.map(x => el('div', {textContent: `0x${x.at.toString(16).padStart(3, '0')}  ${Core.hex(x.from)} → ${Core.hex(x.to)}`}))),
+    risk ? el('p', {className: 'warn', textContent: risk}) : null,
+    ...(risk ? [el('label', {className: 'check'}, el('input', {type: 'checkbox', onchange: e => go.disabled = !e.target.checked}), 'I understand and want to continue')] : []),
+    el('div', {className: 'row'}, go, cancel));
+  d.showModal();
+}
+function restore(s, name) {
+  if (!S.here || !S.mem) return toast('Insert that battery first', 'warning');
+  if (!s.mem) return toast('That file has no memory chip data', 'critical');
+  if (s.e !== S.e) return toast('That backup belongs to a different battery. Its dates and counters are encoded with its own serial number', 'critical');
+  confirmWrite('Restore ' + name, C(s.mem), 'This replaces the current records with the older copy.');
+}
+$('file').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) restore(Core.fromText(await f.text()), 'from file'); };
+
+// ---------- backups, history, details ----------
+async function records() {
+  const id = S.id;
+  try {
+    const list = await get('/api/snaps?id=' + id), log = await api('/api/log?id=' + id);
+    if (id !== S.id) return;
+    $('snaps').replaceChildren(list.length ? el('table', {}, el('thead', {}, el('tr', {}, ...['Number', 'Saved', 'Reason', ''].map(t => el('th', {textContent: t})))),
+      el('tbody', {}, ...list.reverse().map(s => { const fetchIt = () => get(`/api/snap?id=${id}&n=${s.n}`);
+        return el('tr', {}, el('td', {className: 'num', textContent: '#' + (s.n + 1)}), el('td', {textContent: when(s.t)}), el('td', {textContent: s.why}),
+          el('td', {}, s.ok ? el('div', {className: 'row'}, el('button', {className: 'btn plain', textContent: 'Download', onclick: () => run(async () => save(`${id}_backup${s.n + 1}.txt`, Core.toText(await fetchIt())))}),
+            el('button', {className: 'btn', textContent: 'Restore', onclick: () => run(async () => restore(await fetchIt(), 'backup #' + (s.n + 1)))})) : 'Damaged')); }))) : el('p', {className: 'dim', textContent: 'No backups yet.'}));
+    const lines = parseLines(log).reverse();
+    $('log').replaceChildren(...lines.map(l => { const v = l.mon ? Core.decode(null, null, C(l.mon)).voltage_v.toFixed(2) + ' V at chip. ' : '';
+      return el('li', {}, el('span', {className: 'dim', textContent: when(l.t)}), el('span', {textContent: {inserted: 'Inserted', removed: 'Removed', backup: 'Backup', write: 'Changed', failed: 'Failed', note: 'Note'}[l.e] || l.e}), el('span', {textContent: v + l.d})); }));
+  } catch (e) { toast(e.message, 'critical'); }
+}
+const parseLines = t => t.split('\n').flatMap(l => { try { return l ? [JSON.parse(l)] : []; } catch { return []; } });
+$('note').onsubmit = e => { e.preventDefault(); const b = $('bplus').value, t = $('text').value.trim();
+  if (!b && !t) return toast('Enter a voltage or a note', 'warning');
+  run(async () => { await api('/api/note', {id: S.id, text: [b && `B+ measured ${b} V`, t].filter(Boolean).join('. ')}); $('note').reset(); toast('Note added'); records(); }); };
+
+function chart(title, h) {
+  const max = Math.max(...h, 1), out = el('div', {className: 'read dim', textContent: `Most common: ${h.indexOf(max) * 10}–${h.indexOf(max) * 10 + 10}%, ${max} times`}), rest = out.textContent;
+  return el('div', {}, el('h3', {textContent: title, style: 'font-size:14px;font-weight:500'}), out,
+    el('div', {className: 'bars'}, ...h.map((v, i) => { const t = `${i * 10}–${i * 10 + 10}%: ${v} times`, on = () => out.textContent = t, off = () => out.textContent = rest;
+      return el('button', {type: 'button', ariaLabel: t, onmouseenter: on, onfocus: on, onmouseleave: off, onblur: off}, el('span', {style: `height:${v ? Math.max(3, 100 * v / max) : 0}%`})); })),
+    el('div', {className: 'axis'}, el('span', {textContent: '0%'}), el('span', {textContent: '50%'}), el('span', {textContent: '100%'})));
+}
+function details(r, mem) {
+  const a = r.charge_added_histogram, charts = [];
+  if (r.charge_remaining_histogram) charts.push(chart('Charge left when put on the charger', r.charge_remaining_histogram));
+  if (a) { const rest = a.slice(1).reduce((x, y) => x + y, 0); charts.push(chart('Charge added per session', [a[0] >= rest ? a[0] - rest : a[0], ...a.slice(1)])); }
+  $('charts').replaceChildren(...(charts.length ? charts : [el('p', {className: 'dim', textContent: 'No charging history stored.'})]));
+  $('all').replaceChildren(el('tbody', {}, ...Object.entries(r).filter(([k]) => k !== 'warnings').map(([k, v]) => el('tr', {}, el('td', {className: 'dim', textContent: k.replace(/_/g, ' ')}), el('td', {className: 'num', textContent: Array.isArray(v) ? v.join(', ') : String(v)})))));
+  if (!mem) return $('hex').replaceChildren();
+  const cls = Array(512).fill(''), out = [];
+  for (const v of Object.keys(Core.BLOCKS)) { const b = Core.locate(mem, +v); if (b && !b.bad) for (let i = 0; i < b.len; i++) cls[b.at + i] = b.ok ? 'mark' : 'b'; }
+  for (let i = 0; i < 512; i += 16) { out.push(el('span', {className: 'dim', textContent: i.toString(16).padStart(3, '0') + '  '}));
+    for (let j = i; j < i + 16; j++) { const t = Core.hex([mem[j]]) + ' '; out.push(cls[j] ? el(cls[j], {textContent: t}) : t); }
+    out.push(' ' + String.fromCharCode(...mem.slice(i, i + 16)).replace(/[^ -~]/g, '.') + '\n'); }
+  $('hex').replaceChildren(...out);
+}
+
+// ---------- all batteries ----------
+let rows = [];
+async function fleet() {
+  $('fleet').replaceChildren(el('p', {className: 'dim', textContent: 'Loading'}));
+  try {
+    rows = parseLines(await api('/api/fleet')).map(b => { const rom = C(b.e), mem = C(b.mem), mon = C(b.seen?.mon || b.mon), r = Core.decode(rom, mem, mon);
+      return {b, r, v: Core.verdict(r, Core.diagnose(rom, mem, mon))}; }).sort((x, y) => (y.b.seen?.t || 0) - (x.b.seen?.t || 0));
+    const head = ['Model', 'Serial', 'Result', 'Health', 'Volts at chip', 'Capacity', 'Made', 'Last seen', 'Last change', 'Latest note', 'Backups'];
+    $('fleet').replaceChildren(rows.length ? el('table', {}, el('thead', {}, el('tr', {}, ...head.map(t => el('th', {textContent: t})))), el('tbody', {}, ...rows.map(({b, r, v}) => el('tr', {},
+      ...[r.part || 'Unknown', b.id].map(t => el('td', {className: 'num', textContent: t})), el('td', {}, badge(v[0], v[1])),
+      ...[r.uncalibrated || r.health_pct == null ? 'Unknown' : r.health_pct + '%', r.voltage_v?.toFixed(2) ?? '', r.uncalibrated || r.potential_mah == null ? '' : r.potential_mah + ' mAh', r.manufactured || ''].map(t => el('td', {className: 'num', textContent: t})),
+      ...[b.seen ? when(b.seen.t) : '', b.write?.d || 'None', b.note?.d || '', b.backups].map(t => el('td', {textContent: t})))))) : el('p', {className: 'dim', textContent: 'No batteries logged yet. Insert one to start.'}));
+  } catch (e) { $('fleet').replaceChildren(el('p', {textContent: e.message + '. Select Refresh to try again.'})); }
+}
+$('reload').onclick = fleet;
+$('csv').onclick = () => { if (!rows.length) return toast('No batteries to export', 'warning');
+  const q = x => { x = String(x ?? ''); if (/^[=+\-@]/.test(x)) x = "'" + x; return `"${x.replace(/"/g, '""')}"`; };
+  save('impres-batteries.csv', [['Model', 'Serial', 'Result', 'Health %', 'Volts at chip', 'Capacity mAh', 'Rated mAh', 'Cycles', 'Made', 'Last seen', 'Last change', 'Latest note', 'Backups'],
+    ...rows.map(({b, r, v}) => [r.part, b.id, v[1], r.uncalibrated ? '' : r.health_pct, r.voltage_v, r.uncalibrated ? '' : r.potential_mah, r.rated_mah, r.impres_charge_cycles, r.manufactured, b.seen?.t ? new Date(b.seen.t * 1000).toISOString() : '', b.write?.d, b.note?.d, b.backups])].map(l => l.map(q).join(',')).join('\r\n'), 'text/csv'); };
+
+$('line').onclick = () => run(async () => { const l = JSON.parse(await api('/api/line', {}));
+  $('lineout').textContent = l.answer ? 'A battery chip answered. The wiring is good.' : l.driven ? 'The line cannot be pulled low. Unplug USB and check for a short to 3V3 or B+.' : !l.up ? 'The line is stuck low. Check for a short to ground.' : !l.down ? 'The pull-up is missing. Check the 4.7k resistor to 3V3.' : 'The line is healthy, but no battery is answering.'; });
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => { document.querySelectorAll('nav button').forEach(x => { x.setAttribute('aria-selected', x === b); $('tab-' + x.dataset.tab).hidden = x !== b; }); if (b.dataset.tab === 'fleet') fleet(); });
+poll();
+</script>
+</body>
+</html>
