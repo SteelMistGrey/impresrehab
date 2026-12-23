@@ -1,14 +1,14 @@
 // USB bridge for Motorola IMPRES batteries (DS2433 EEPROM + DS2438 monitor).
 // Only "write" and the web console's confirmed actions modify a battery, and only its EEPROM.
 //   write <16 hex ROM> <hex address> <hex data, within one 32-byte page>
-// Commands at 115200 baud, newline terminated: scan | dump | pulse | pins (XIAO ESP32C3 only)
+// Commands at 115200 baud, newline terminated: scan | dump | pulse | pins | net | netscan | wifi | setup
 #include <OneWire.h>
 
 // Battery data contact, 4.7k pull-up to 3V3
-#ifdef ARDUINO_XIAO_ESP32C3
-#define DS_PIN 6           // silkscreen D4
+#if CONFIG_IDF_TARGET_ESP32
+#define DS_PIN 4           // GPIO6 runs the flash chip on the original ESP32
 #else
-#define DS_PIN 4
+#define DS_PIN 6           // marked D4 on the XIAO ESP32C3
 #endif
 #define FAM_EEPROM 0x23    // Motorola parts report 0xA3 / 0xA6 (top bit set)
 #define FAM_MONITOR 0x26
@@ -143,20 +143,27 @@ void pulse() {
   Serial.println();
 }
 
-#ifdef ARDUINO_XIAO_ESP32C3
 // Wiring check. Inputs only, using the weak (~45k) internal resistors:
 // up=0 means something holds the pin low; down=1 means an external pull-up is present.
 void pins() {
-  const uint8_t p[] = {D0, D1, D2, D3, D4, D5, D6, D7, D8, D9, D10};
+  // Leaves out the pins used by the flash chip, extra memory, USB and the serial port
+#if CONFIG_IDF_TARGET_ESP32
+  const uint8_t p[] = {4, 13, 14, 18, 19, 21, 22, 23, 25, 26, 27, 32, 33};
+#elif CONFIG_IDF_TARGET_ESP32C3
+  const uint8_t p[] = {2, 3, 4, 5, 6, 7, 8, 9, 10};
+#elif CONFIG_IDF_TARGET_ESP32C6
+  const uint8_t p[] = {0, 1, 2, 3, 4, 5, 6, 7, 18, 19, 20, 21, 22, 23};
+#else  // S2, S3
+  const uint8_t p[] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14};
+#endif
   for (uint8_t i = 0; i < sizeof(p); i++) {
     pinMode(p[i], INPUT_PULLUP);   delay(5); int up = digitalRead(p[i]);
     pinMode(p[i], INPUT_PULLDOWN); delay(5); int down = digitalRead(p[i]);
     pinMode(p[i], INPUT);
-    Serial.printf("D%u up=%d down=%d %s\n", i, up, down,
+    Serial.printf("GPIO%u%s up=%d down=%d %s\n", p[i], p[i] == DS_PIN ? " (data)" : "", up, down,
                   up && down ? "PULLED HIGH" : !up && !down ? "HELD LOW" : "floating");
   }
 }
-#endif
 
 int unhex(const String &h, uint8_t *out, int max) {
   int n = h.length() / 2;
@@ -217,22 +224,16 @@ void writeEeprom(const String &args) {
   else Serial.println("COMMITTED");
 }
 
-#ifdef ARDUINO_XIAO_ESP32C3
 #include "console.h"
-#endif
 
 void setup() {
   Serial.begin(115200);
   Serial.setTimeout(200);
-#ifdef ARDUINO_XIAO_ESP32C3
   consoleSetup();
-#endif
 }
 
 void loop() {
-#ifdef ARDUINO_XIAO_ESP32C3
   consoleLoop();
-#endif
   if (!Serial.available()) { delay(2); return; }
   String c = Serial.readStringUntil('\n');
   c.trim();
@@ -241,13 +242,11 @@ void loop() {
   else if (c == "dump") dump();
   else if (c == "pulse") pulse();
   else if (c.startsWith("write ")) writeEeprom(c.substring(6));
-#ifdef ARDUINO_XIAO_ESP32C3
   else if (c == "pins") pins();
   else if (c == "net") netStatus();
   else if (c == "netscan") netScan();
   else if (c == "setup") { setupOpen(); Serial.println("SETUP open"); }
   else if (c.startsWith("wifi ")) netSave(c.substring(5));
-#endif
   else if (c.length()) Serial.println("impres_bridge: scan | dump");
   else return;
   Serial.println("END");

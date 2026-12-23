@@ -2,7 +2,7 @@
 
 ## 1. Parts
 
-- Seeed Studio XIAO ESP32C3, with its antenna attached
+- An ESP32 board with at least 4 MB of flash. We use a Seeed Studio XIAO ESP32C3 with its antenna attached. [Other boards](#other-esp32-boards) should work but are untested
 - One 4.7 kΩ and one 5.6 kΩ resistor
 - Something to hold the battery, such as an old XPR-series charger base
 - USB data cable, thin wire, and a multimeter
@@ -21,21 +21,47 @@ A charger base is used only as a holder. **Disconnect its circuit board from the
 | 3V3 | 5.6 kΩ | ENABLE |
 | none | | B+ |
 
-- **B+ must never touch the XIAO.** It carries up to about 8.4 V, and the XIAO's pins tolerate 3.3 V.
+### Other ESP32 boards
+
+The wiring is the same, but the DATA wire and its 4.7 kΩ resistor go to the pin for your chip:
+
+| Chip | Data pin | Tested |
+|---|---|---|
+| ESP32-C3 | GPIO6 (marked D4 on the XIAO) | Yes, on the XIAO |
+| ESP32 (original) | GPIO4 | No |
+| ESP32-S2, S3, C6 | GPIO6 | No |
+
+- Go by the **GPIO number**, not the D number, which differs between boards. The Tools tab shows the pin in use.
+- Check that your board brings that pin out and doesn't use it for something else, such as a camera, screen or LED.
+- Use the board's **3.3 V** pin for the resistors, never 5 V.
+
+### Wiring rules
+
+- **B+ must never touch the board.** It carries up to about 8.4 V, and the pins tolerate 3.3 V.
 - **Find the contacts with a meter first.** The order (−), DATA, ENABLE, B+ is from one XPR-series base. Others may differ.
 - **Check the resistor values.** We lost an hour to a 4.7 Ω resistor in place of 4.7 kΩ. It holds the line so firmly that no battery can answer.
 - Power the XIAO from USB only. Do not connect its 5V pin to the charger while USB is plugged in.
 
 ## 3. Put the firmware on the board
 
-You don't need to compile anything. Download **`impresrehab-1.0.0-full.bin`** from the [latest release](https://github.com/SteelMistGrey/impresrehab/releases/latest). It is for the **Seeed Studio XIAO ESP32C3 only**, and replaces whatever is on the board.
+You don't need to compile anything. Download the **full** file for your chip from the [latest release](https://github.com/SteelMistGrey/impresrehab/releases/latest). It replaces whatever is on the board.
 
-Take any battery out and plug the XIAO into your computer with a USB **data** cable. Then use one of these:
+| Chip | File |
+|---|---|
+| ESP32-C3, including the XIAO ESP32C3 | `impresrehab-1.1.0-esp32c3-full.bin` |
+| ESP32 (original), such as ESP32-WROOM-32 boards | `impresrehab-1.1.0-esp32-full.bin` |
+| ESP32-S2 | `impresrehab-1.1.0-esp32s2-full.bin` |
+| ESP32-S3 | `impresrehab-1.1.0-esp32s3-full.bin` |
+| ESP32-C6 | `impresrehab-1.1.0-esp32c6-full.bin` |
+
+Not sure which chip you have? It is printed on the metal cover, and `esptool chip-id` shows it. The wrong file will not start, but it does no harm: flash the right one.
+
+Take any battery out and plug the board into your computer with a USB **data** cable. Then use one of these:
 
 **In a browser** (Chrome or Edge on a computer)
 
 1. Open Espressif's [esptool-js](https://espressif.github.io/esptool-js/) page.
-2. Under *Program*, press **Connect** and pick the XIAO, often shown as "USB JTAG/serial debug unit".
+2. Under *Program*, press **Connect** and pick the board. The XIAO often shows as "USB JTAG/serial debug unit".
 3. Set the flash address to **`0x0`**, choose the downloaded file, and press **Program**.
 4. When it finishes, unplug the board and plug it back in.
 
@@ -43,12 +69,12 @@ Take any battery out and plug the XIAO into your computer with a USB **data** ca
 
 ```sh
 pip install esptool
-esptool --chip esp32c3 write-flash 0x0 impresrehab-1.0.0-full.bin
+esptool write-flash 0x0 impresrehab-1.1.0-esp32c3-full.bin
 ```
 
 Add `--port` and the port name if it isn't found, such as `--port COM5` or `--port /dev/ttyACM0`. Versions of esptool before 5 use `esptool.py` and `write_flash`.
 
-**If the board isn't found,** hold its **B** (BOOT) button while plugging in the USB cable, then let go and try again.
+**If the board isn't found,** hold its BOOT button (**B** on the XIAO) while plugging in the USB cable, then let go and try again.
 
 You can check the download against `SHA256SUMS.txt` from the same release.
 
@@ -64,15 +90,15 @@ You can check the download against `SHA256SUMS.txt` from the same release.
 - **2.4 GHz only.** The board cannot see 5 GHz networks, or join ones that need a user name.
 - **The page may close while connecting,** because the hotspot changes channel to match your router. If the hotspot is gone a minute later, it worked.
 - **A wrong password is not saved.** The hotspot stays open so you can try again.
-- **To change Wi-Fi later,** hold the **B** (BOOT) button for 3 seconds while the board is running. The hotspot also opens by itself if the saved network can't be found for 90 seconds after power-up.
+- **To change Wi-Fi later,** hold the BOOT button (**B** on the XIAO) for 3 seconds while the board is running. The hotspot also opens by itself if the saved network can't be found for 90 seconds after power-up.
 - **Set it up somewhere you trust.** The hotspot is open, so while you use the setup page someone nearby could pick up the Wi-Fi password you type, or change the settings themselves. It closes once the board is connected. Your Wi-Fi password is stored on the board unencrypted.
 
 ## 5. Update later
 
-Download `impresrehab-…-update.bin` and write it to **`0x10000`** instead. This keeps your Wi-Fi settings, battery logs and backups:
+Download the **update** file for your chip and write it to **`0x10000`** instead. This keeps your Wi-Fi settings, battery logs and backups:
 
 ```sh
-esptool --chip esp32c3 write-flash 0x10000 impresrehab-1.0.0-update.bin
+esptool write-flash 0x10000 impresrehab-1.1.0-esp32c3-update.bin
 ```
 
 Writing the full file again keeps the logs and backups but clears the Wi-Fi settings. **Don't choose "erase flash"** in any tool unless you want to lose every stored backup.
@@ -181,7 +207,7 @@ arduino-cli lib install OneWire
 arduino-cli compile -u -p /dev/ttyACM0 -b esp32:esp32:XIAO_ESP32C3 firmware/impres_bridge
 ```
 
-`./make_release.sh` builds the two ready-to-flash files into `dist/`.
+`./make_release.sh` builds the ready-to-flash files for every chip into `dist/`. Add a chip name, such as `esp32c3`, to build just that one.
 
 ## 11. Changing the page
 

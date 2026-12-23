@@ -80,6 +80,8 @@ Recalculating the checksum instead would have made the wrong value look valid. T
 | `0x10000` | ImpresRehab | written | written |
 | `0x290000` | Battery logs and backups | kept | kept |
 
+- The bootloader sits at `0x1000` on the original ESP32 and the S2. The full files allow for that, so they always go to `0x0`.
+- The data pin is GPIO6, except on the original ESP32, where GPIO6 runs the flash chip. That one uses GPIO4.
 - The hotspot answers every name lookup with its own address, so phones find the setup page by themselves.
 - Requests arriving through the hotspot reach only the setup page. The battery controls are not available there.
 - New Wi-Fi details are saved only after they connect, so a mistake cannot lose working ones.

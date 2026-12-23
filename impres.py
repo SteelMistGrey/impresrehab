@@ -2,7 +2,7 @@
 """Read and decode Motorola IMPRES batteries through the ESP32 bridge.
 
   impres.py scan [--port /dev/ttyUSB0]
-  impres.py pins [--port /dev/ttyUSB0]     wiring check, XIAO ESP32C3 only
+  impres.py pins [--port /dev/ttyUSB0]     wiring check
   impres.py pulse [--port /dev/ttyUSB0]    show how the data line reacts to a reset
   impres.py wifi [--port /dev/ttyUSB0]     set the web console's Wi-Fi (asks for the password)
   impres.py read [--port /dev/ttyUSB0]     saves the raw dump, then decodes it

@@ -213,7 +213,7 @@ function render() {
   $('link').replaceChildren(badge(S.rssi > -75 ? 'good' : 'warning', S.rssi > -75 ? 'Connected' : 'Weak Wi-Fi'),
     el('span', {textContent: `${S.ssid} ${S.rssi} dBm`}), el('span', {textContent: S.fs ? `Storage ${pct}% used` : 'Storage unavailable'}));
   $('sys').replaceChildren(...stat([['Address', S.ip], ['Network', S.ssid], ['Signal', S.rssi + ' dBm'], ['Clock', when(S.now)],
-    ['Storage', `${Math.round(S.used / 1024)} of ${Math.round(S.total / 1024)} KB`], ['Free memory', Math.round(S.heap / 1024) + ' KB'], ['Running for', `${Math.floor(S.up / 3600)} h ${Math.floor(S.up / 60) % 60} min`], ['Version', S.fw || 'Unknown']]));
+    ['Storage', `${Math.round(S.used / 1024)} of ${Math.round(S.total / 1024)} KB`], ['Free memory', Math.round(S.heap / 1024) + ' KB'], ['Running for', `${Math.floor(S.up / 3600)} h ${Math.floor(S.up / 60) % 60} min`], ['Version', S.fw || 'Unknown'], ['Chip', (S.chip || 'Unknown').toUpperCase().replace(/^ESP32(?=.)/, 'ESP32-')], ['Data pin', 'GPIO' + S.pin]]));
   $('empty').hidden = S.here; $('bay').hidden = !S.here;
   if (!S.here) { shown = ''; return; }
   const rom = C(S.e), mem = C(S.mem), mon = C(S.mon), r = Core.decode(rom, mem, mon), f = Core.diagnose(rom, mem, mon);
