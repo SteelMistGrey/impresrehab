@@ -13,7 +13,7 @@ Some "dead" IMPRES packs have good cells but a damaged record in their memory ch
 1. Download the **full** file for your chip from the [latest release](https://github.com/SteelMistGrey/impresrehab/releases/latest). There is one each for ESP32, ESP32-S2, S3, C3 and C6. Only the C3, on a Seeed Studio XIAO, has been tested on hardware.
 2. Write it to the board at address `0x0`, from your [browser](https://espressif.github.io/esptool-js/) or with esptool:
    ```sh
-   esptool write-flash 0x0 impresrehab-1.1.0-esp32c3-full.bin
+   esptool write-flash 0x0 impresrehab-1.1.1-esp32c3-full.bin
    ```
 3. Join the hotspot **`ImpresRehab-Setup`** (no password) and pick your Wi-Fi on the page that opens.
 4. Open **http://impres-console.local**.
@@ -56,9 +56,11 @@ The [how-to](docs/HOWTO.md) covers each step, plus the wiring.
 | Repair checksums, including one flipped bit | One real NNTN8128B, then accepted by its charger |
 | Repair wiped header values (PMNN4489A only) | Saved data only, not yet on a battery |
 | Clear end-of-service mark | One real NNTN8128B over USB, then restored |
-| Clear error counters, restore from the page | Logic only, not yet on a battery |
+| Clear error counters | One real NNTN8128B |
+| Restore from the page | Logic only, not yet on a battery |
 | Fix lifetime counters | Saved data only, not yet on a battery |
-| Prepare for recalibration | Saved data only. **Experimental** |
+| Prepare for recalibration | One real NNTN8128B: an IMPRES charger accepted it and measured its capacity again. **Experimental** |
+| Fix cycle counts | Saved data only, not yet on a battery |
 
 ## Licence
 

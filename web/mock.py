@@ -40,7 +40,7 @@ class H(BaseHTTPRequestHandler):
                 page += "<script>setTimeout(() => document.querySelector(%s).click(), 1500)</script>" % json.dumps(q["click"]).replace("<", "")
             return self.out(page, "text/html; charset=utf-8")
         if u.path == "/api/state":
-            s = dict(rev=1, here=cur["n"].isdigit(), now=int(time.time()), up=4000, rssi=-57, fw="1.1.0", chip="esp32c3", pin=6, ssid="ExampleWiFi", ip="192.0.2.5", heap=180000, fs=True, used=60000, total=1441792)
+            s = dict(rev=1, here=cur["n"].isdigit(), now=int(time.time()), up=4000, rssi=-57, fw="1.1.1", chip="esp32c3", pin=6, ssid="ExampleWiFi", ip="192.0.2.5", heap=180000, fs=True, used=60000, total=1441792)
             if s["here"]: s.update(bats[int(cur["n"])])
             return self.out(json.dumps(s))
         if u.path == "/api/snaps": return self.out(json.dumps([dict(n=0, ok=True, t=int(time.time()) - 86400, why="First seen")]))

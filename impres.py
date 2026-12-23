@@ -86,6 +86,8 @@ def decode(rom, mem, mon):
             r["_cts"] = 0
         elif b:
             r["recondition_cycles"] = dec_int(u16be(b, 1), 16, key1)
+            if r["recondition_cycles"] >= 65320:  # a charger started from a plain zero
+                r["recondition_cycles"] -= 65320
             r["last_recondition_day"] = dec_int(u16be(b, 3), 16, key1)
             r["_cts"] = dec_int(b[6], 8, key1)
         if b := block(mem, 84, warn, "charge histogram"):
@@ -175,6 +177,9 @@ def diagnose(rom, mem, mon):
             add("BAD", "no part number record")
         if r.get("_cts") == 0:
             add("NOTE", "never calibrated (stored capacity is 0)")
+        counts = [(block(mem, v, [], ""), o) for v, o in ((78, 1), (78, 3), (78, 7), (80, 1))]
+        if any(b and len(b) > o + 2 and dec_int(u16be(b, o), 16, rom[1]) > 65320 for b, o in counts):
+            add("NOTE", "some cycle counts are about 65320 too high, from a recalibration (statistic only)")
         e = block(mem, 88, [], "")
         if e and any(e[1:13]):
             add("NOTE", f"END OF SERVICE recorded: cycles={u16be(e, 1)} day={u16be(e, 11)} threshold={e[13]}%")

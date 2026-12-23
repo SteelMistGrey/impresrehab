@@ -60,6 +60,10 @@ Recalculating the checksum instead would have made the wrong value look valid. T
 
 **A clock 78 years old.** A 91% healthy PMNN4489A from 2016 had a clock at 28,600 days. Clearing its highest bit gives 3,745, about right for its age. The charger had stored its own dates from the wrong clock, so everything still agreed. Correcting only the clock would put the last charge far in the future, so we left it.
 
+**A recalibrated pack.** An NNTN8128B at 59% was put through "Prepare for recalibration", then onto an IMPRES charger. The charger accepted it and stored a new capacity: 1,153 mAh, against 1,117 before. The first figure had been about right, and the reset gained nothing. It is a way to measure again, not a repair.
+
+The charger then showed 65,321 reconditions. We had stored plain zeros, and a charger reads a plain zero in an encoded count as 65,320, then adds one. A never-calibrated pack has plain zeros in the same places, so we left the reset as it is and added "Fix cycle counts" for afterwards.
+
 **Truly dead.** An NNTN8128B with 0.5 V at B+ and a clock that stopped years ago. Useful only for testing writes.
 
 ## Lessons from the build (ours)
@@ -90,7 +94,7 @@ Recalculating the checksum instead would have made the wrong value look valid. T
 ## Still unknown
 
 - Whether every failed checksum makes a charger refuse a pack. We have one case.
-- Whether chargers accept a pack after "Prepare for recalibration". The monitor's clock and lifetime counters are not reset by it.
+- Whether "Prepare for recalibration" works on every model. We have one case. The monitor's clock and lifetime counters are not reset by it.
 - What header bytes `0x1B` to `0x1E` mean.
 - The meaning of table entries 68 and 110, and parts of the status record.
 - Whether XTS-series IMPRES packs use the same layout.

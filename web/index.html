@@ -251,10 +251,11 @@ const ABOUT = {
   eos: 'Removes the mark a charger sets when capacity falls below its threshold. A charger can set it again.',
   errors: 'Sets the stored clock, charge and discharge error counts to zero.',
   repair: 'Recalculates checksums, and restores the header from the monitor chip if needed. A single flipped bit or wiped header values are corrected when the right values are known for that model; other damaged values stay wrong.',
-  recal: 'For packs with new cells. Clears learned capacity, cycle counts, charge history, errors and the end-of-service mark, so an IMPRES charger can measure it again.'};
+  recal: 'For packs with new cells. Clears learned capacity, cycle counts, charge history, errors and the end-of-service mark, so an IMPRES charger can measure it again.',
+  counts: 'After a recalibration, chargers count up from 65,320 instead of zero. This corrects those counts and keeps what was added since.'};
 const RISK = {
   repair: 'This makes damaged records look valid again. Unless the change shown above corrects the damaged value itself, that value may still be wrong.',
-  recal: 'Experimental: not yet tested on one of your batteries. The pack will report no health until an IMPRES charger completes a full supervised cycle. The monitor chip\'s own lifetime counters are not reset.'};
+  recal: 'Experimental: it has worked on one battery so far. It does not restore worn cells. The pack will report no health until an IMPRES charger completes a full supervised cycle. The monitor chip\'s own lifetime counters are not reset.'};
 function card(title, text, label, fn, off) {
   return el('div', {className: 'act'}, el('h3', {textContent: title, style: 'font-size:15px'}), el('p', {textContent: off || text}), el('button', {className: 'btn', textContent: label, disabled: !!off, onclick: fn}));
 }
@@ -266,7 +267,7 @@ function actions(mem, mon) {
     card('Restore from file', 'Writes back a backup file you downloaded from this same battery.', 'Choose file', () => $('file').click(), none)];
   for (const [op, {title}] of Object.entries(Core.OPS)) {
     let image, off = none || (Core.blocked(mon) && Core.blocked(mon) + '.');
-    if (!off) try { image = Core.plan(op, mem, mon); if (!Core.changes(mem, image).length) off = {eos: 'No end-of-service mark is set.', errors: 'All error counters are already zero.', repair: 'All checksums are already correct.', recal: 'Already prepared for calibration.'}[op]; }
+    if (!off) try { image = Core.plan(op, mem, mon, C(S.e)); if (!Core.changes(mem, image).length) off = {eos: 'No end-of-service mark is set.', errors: 'All error counters are already zero.', repair: 'All checksums are already correct.', recal: 'Already prepared for calibration.', counts: 'The cycle counts look believable.'}[op]; }
     catch (e) { off = e.message + '.'; }
     cards.push(card(title, ABOUT[op], title, () => confirmWrite(title, image, RISK[op]), off));
   }

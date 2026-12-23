@@ -48,11 +48,11 @@ You don't need to compile anything. Download the **full** file for your chip fro
 
 | Chip | File |
 |---|---|
-| ESP32-C3, including the XIAO ESP32C3 | `impresrehab-1.1.0-esp32c3-full.bin` |
-| ESP32 (original), such as ESP32-WROOM-32 boards | `impresrehab-1.1.0-esp32-full.bin` |
-| ESP32-S2 | `impresrehab-1.1.0-esp32s2-full.bin` |
-| ESP32-S3 | `impresrehab-1.1.0-esp32s3-full.bin` |
-| ESP32-C6 | `impresrehab-1.1.0-esp32c6-full.bin` |
+| ESP32-C3, including the XIAO ESP32C3 | `impresrehab-1.1.1-esp32c3-full.bin` |
+| ESP32 (original), such as ESP32-WROOM-32 boards | `impresrehab-1.1.1-esp32-full.bin` |
+| ESP32-S2 | `impresrehab-1.1.1-esp32s2-full.bin` |
+| ESP32-S3 | `impresrehab-1.1.1-esp32s3-full.bin` |
+| ESP32-C6 | `impresrehab-1.1.1-esp32c6-full.bin` |
 
 Not sure which chip you have? It is printed on the metal cover, and `esptool chip-id` shows it. The wrong file will not start, but it does no harm: flash the right one.
 
@@ -69,7 +69,7 @@ Take any battery out and plug the board into your computer with a USB **data** c
 
 ```sh
 pip install esptool
-esptool write-flash 0x0 impresrehab-1.1.0-esp32c3-full.bin
+esptool write-flash 0x0 impresrehab-1.1.1-esp32c3-full.bin
 ```
 
 Add `--port` and the port name if it isn't found, such as `--port COM5` or `--port /dev/ttyACM0`. Versions of esptool before 5 use `esptool.py` and `write_flash`.
@@ -98,7 +98,7 @@ You can check the download against `SHA256SUMS.txt` from the same release.
 Download the **update** file for your chip and write it to **`0x10000`** instead. This keeps your Wi-Fi settings, battery logs and backups:
 
 ```sh
-esptool write-flash 0x10000 impresrehab-1.1.0-esp32c3-update.bin
+esptool write-flash 0x10000 impresrehab-1.1.1-esp32c3-update.bin
 ```
 
 Writing the full file again keeps the logs and backups but clears the Wi-Fi settings. **Don't choose "erase flash"** in any tool unless you want to lose every stored backup.
@@ -130,6 +130,7 @@ Writing the full file again keeps the logs and backups but clears the Wi-Fi sett
 | Clear error counters | Clock, charge and discharge error counts |
 | Repair checksums | Fixes a single flipped bit, or header values wiped at `0x1B` to `0x1E`, when the right values are known for that model. Otherwise it only makes the record valid, and **the value inside may still be wrong** |
 | Prepare for recalibration | For packs with new cells. Clears learned capacity and history. Experimental |
+| Fix cycle counts | After a recalibration, corrects counts that a charger started from 65,320 instead of zero |
 | Fix lifetime counters | Replaces an impossible total with an estimate. Writes to both chips |
 
 **Below 6 V at the chip, all resets and repairs are blocked,** on the page and in the firmware. The same applies if the voltage cannot be read. You can still save backups, and restore one stored on the console.

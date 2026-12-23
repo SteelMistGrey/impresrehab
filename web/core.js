@@ -26,6 +26,12 @@ const Core = (() => {
     return ((v >>> n) | (v << (bits - n))) & (2 ** bits - 1);
   }
   const decInt = (v, bits, k) => v === 0 ? 0 : (ror(v, k & 15, bits) - 0xD8) & (2 ** bits - 1);
+  const encInt = (v, k) => ror((v + 0xD8) & 0xFFFF, (16 - (k & 15)) % 16, 16);
+  // Counts that a charger started from a plain zero. It reads that as 65320 and adds to it.
+  const COUNTS = [[78, 1], [78, 3], [78, 7], [80, 1]], WRAP = 65320;
+  function wrapped(mem, rom) {
+    return COUNTS.map(([v, o]) => { const b = block(mem, v); return b && b.length > o + 2 ? {v, o, n: decInt(be(b, o), 16, rom[1]) - WRAP} : null; }).filter(x => x && x.n > 0);
+  }
   function decDate(v, k1, k2) {
     v = ror(v, Math.max(1, (k2 >> 4) ^ (k1 & 15)), 16) + 10048;
     const y = (v >> 9) + 1980, m = v >> 5 & 15, d = v & 31, t = new Date(Date.UTC(y, m - 1, d));
@@ -66,6 +72,7 @@ const Core = (() => {
         if (blank(b)) cts = 0;
         else {
           r.recondition_cycles = decInt(be(b, 1), 16, k1);
+          if (r.recondition_cycles >= WRAP) r.recondition_cycles -= WRAP;
           r.last_recondition_day = decInt(be(b, 3), 16, k1);
           cts = decInt(b[6], 8, k1);
         }
@@ -134,6 +141,7 @@ const Core = (() => {
       if (mem.slice(0x18A).every(x => x === 255)) add('BAD', 'tail', 'Learned-data area is erased; a charger cannot calibrate it');
       if (!r.part) add('BAD', 'model', 'No part number record');
       if (r.uncalibrated) add('NOTE', 'uncal', 'Never calibrated: capacity is unknown until a full cycle on an IMPRES charger');
+      if (wrapped(mem, rom).length) add('NOTE', 'wrapped', 'Some cycle counts are about 65,320 too high. This happens after a recalibration and is only a statistic');
       const e = endOfService(mem);
       if (e) add('NOTE', 'eos', `End of service recorded on day ${e.day} (capacity threshold ${e.threshold}%)`);
       const t = block(mem, 92);
@@ -218,6 +226,9 @@ const Core = (() => {
       for (const v of [78, 80, 84, 92]) put(m, v, zero);
       put(m, 88, zeroEos);
     }},
+    counts: {title: 'Fix cycle counts', run(m, mon, rom) {
+      for (const {v, o, n} of wrapped(m, rom)) put(m, v, d => { const x = encInt(n, rom[1]); d[o] = x >> 8; d[o + 1] = x & 255; return d; });
+    }},
   };
   // Why resets and repairs are blocked, or ''. The firmware enforces the same limit.
   function blocked(mon) {
@@ -225,9 +236,9 @@ const Core = (() => {
     const raw = le(mon, 3);
     return raw >= 587 && raw <= 1023 ? '' : 'Blocked: needs at least 6 V at the chip. This pack may be unsafe to charge';
   }
-  function plan(op, mem, mon) {
+  function plan(op, mem, mon, rom) {
     const m = mem.slice();
-    OPS[op].run(m, mon);
+    OPS[op].run(m, mon, rom);
     return m;
   }
   // Replaces an impossible lifetime counter with an estimate from the believable one.

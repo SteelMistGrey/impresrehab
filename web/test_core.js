@@ -30,7 +30,19 @@ assert(C.blocked(null));
   assert(has(mem, at(last + 1), 'NOTE', 'clock') && !has(mem, at(last + 1), 'BAD', 'clock'));
   assert(has(mem, at(last + 24855), 'BAD', 'clock') && !has(mem, at(last + 24855), 'NOTE', 'clock'));
   Date.now = realNow;
-  console.log('header and clock checks pass');
+  // a charger's first count after a recalibration, as seen on a real pack: plain zero, read as 65320, plus 1
+  const raw = v => { const x = (v + 0xD8) & 0xFFFF, k = rom[1] & 15; return (x << k | x >>> (16 - k)) & 0xFFFF; };
+  const fixSum = (m, at) => { const n = m[at]; m[at + n - 1] = 0; m[at + n - 1] = 0x5A - m.slice(at, at + n).reduce((a, b) => a + b, 0) & 255; };
+  const m = C.plan('recal', mem, mon, rom), rec = C.locate(m, 80).at;
+  assert(!has(m, mon, 'NOTE', 'wrapped') && !C.changes(m, C.plan('counts', m, mon, rom)).length);
+  m[rec + 1] = raw(65322) >> 8; m[rec + 2] = raw(65322) & 255; m[rec + 6] = 90; fixSum(m, rec);
+  assert(has(m, mon, 'NOTE', 'wrapped'));
+  assert.strictEqual(C.decode(rom, m, mon).recondition_cycles, 2);  // shown correctly even before the fix
+  const f = C.plan('counts', m, mon, rom);
+  assert.strictEqual(C.decode(rom, f, mon).recondition_cycles, 2);
+  assert(C.changes(m, f).every(x => x.at >= rec + 1 && x.at + x.to.length <= rec + 3 || x.at === rec + m[rec] - 1));
+  assert(!C.changes(mem, C.plan('counts', mem, mon, rom)).length);
+  console.log('header, clock and count checks pass');
 }
 for (const c of cases) {
   const [rom, mem, mon] = [C.unhex(c.rom), C.unhex(c.mem), c.mon ? C.unhex(c.mon) : null];
@@ -44,7 +56,7 @@ for (const c of cases) {
   C.verdict(r, f);
   for (const op of Object.keys(C.OPS)) {
     let out, k = op + ' ok';
-    try { out = C.plan(op, mem, mon); } catch (e) { k = op + ' refused'; }
+    try { out = C.plan(op, mem, mon, rom); } catch (e) { k = op + ' refused'; }
     count[k] = (count[k] || 0) + 1;
     if (!out) continue;
     assert.strictEqual(out.length, 512);
@@ -54,6 +66,7 @@ for (const c of cases) {
     assert(C.badRecords(out).length <= C.badRecords(mem).length, c.name + ' ' + op + ' damaged a record');
     if (op === 'eos') assert.strictEqual(C.endOfService(out), null);
     if (op === 'repair') assert(!C.diagnose(rom, out, mon).some(x => ['header', 'records'].includes(x.code)), c.name + ' repair incomplete');
+    if (op === 'counts') assert(!C.diagnose(rom, out, mon).some(x => x.code === 'wrapped'), c.name + ' counts not fixed');
     if (op === 'recal') { const d = C.decode(rom, out, mon); assert(d.uncalibrated); assert.strictEqual(d.part, r.part); assert.strictEqual(d.manufactured, r.manufactured); }
   }
   let fix; try { fix = mon && C.counterFix(mem, mon); } catch { fix = null; }
