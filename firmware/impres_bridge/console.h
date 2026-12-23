@@ -365,6 +365,14 @@ void apiNote() {
 }
 
 // Guarded write: right battery, unchanged since the page saw it, backed up, verified, undone on failure.
+// Resets and repairs need at least 6.0 V at the chip (3.0 V per cell), so an over-discharged
+// pack is never made to look healthy. The reading is 0.135 V low, in 10 mV steps, 10 bits.
+bool enoughVoltage(const uint8_t *mon) {
+  uint16_t raw = mon[3] | mon[4] << 8;
+  return raw >= 587 && raw <= 1023;
+}
+#define LOW_VOLTAGE "Refused: resets and repairs need at least 6 V at the chip. Nothing was written"
+
 void apiWrite() {
   if (!sameSite()) return;
   static uint8_t base[512], want[512], cur[512];
@@ -383,9 +391,14 @@ void apiWrite() {
 
   uint8_t sum = 0;
   for (int i = 0; i < 32; i++) sum += want[i];
-  bool allowed = sum == 0x41;
-  for (int i = 0, n = snapCount(bay.id); !allowed && i < n; i++) allowed = snapLoad(bay.id, i) && !memcmp(snapBuf.mem, want, 512);
-  if (!allowed) return fail(422, "Refused: the new data has an invalid header. Nothing was written");
+  bool stored = false;  // putting back a backup kept on this console is always allowed
+  for (int i = 0, n = snapCount(bay.id); !stored && i < n; i++) stored = snapLoad(bay.id, i) && !memcmp(snapBuf.mem, want, 512);
+  if (!stored) {
+    static uint8_t mon[64];
+    if (!bay.hasM || !readMonitor(bay.m, mon)) return fail(422, "Refused: the voltage could not be read. Nothing was written");
+    if (!enoughVoltage(mon)) return fail(422, LOW_VOLTAGE);
+  }
+  if (!stored && sum != 0x41) return fail(422, "Refused: the new data has an invalid header. Nothing was written");
 
   memcpy(bay.mem, cur, 512);
   int n = snapSave("Before: " + label);
@@ -463,7 +476,7 @@ void apiCounter() {
     bay.rev++;
     return fail(409, "The battery's contents changed since the page loaded. Nothing was written; review and try again");
   }
-  if ((mon[3] | mon[4] << 8) < 500) return fail(422, "Refused: voltage at the chip is too low. Nothing was written");
+  if (!enoughVoltage(mon)) return fail(422, LOW_VOLTAGE);
   uint8_t sum = 0;
   for (int i = 0; i < 32; i++) sum += want[i];
   if (sum != 0x41 || memcmp(want, cur, 32)) return fail(422, "Refused: unexpected header change. Nothing was written");

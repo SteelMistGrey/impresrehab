@@ -204,6 +204,12 @@ const Core = (() => {
       put(m, 88, zeroEos);
     }},
   };
+  // Why resets and repairs are blocked, or ''. The firmware enforces the same limit.
+  function blocked(mon) {
+    if (!mon) return 'Blocked: the voltage could not be read';
+    const raw = le(mon, 3);
+    return raw >= 587 && raw <= 1023 ? '' : 'Blocked: needs at least 6 V at the chip. This pack may be unsafe to charge';
+  }
   function plan(op, mem, mon) {
     const m = mem.slice();
     OPS[op].run(m, mon);
@@ -213,7 +219,7 @@ const Core = (() => {
   // Units are 1/64 V-hour steps; the charge gauge (ICA) counts 32 times finer.
   function counterFix(mem, mon) {
     if (!mem || !mon) throw Error('Both chips must be readable');
-    if (le(mon, 3) < 500) throw Error('Voltage at the chip is too low to write it safely');
+    if (blocked(mon)) throw Error(blocked(mon));
     let cca = le(mon, 60), dca = le(mon, 62);
     const was = [cca, dca], left = Math.round(mon[12] / 32), off = (mon[0] & 3) !== 3;
     if (cca === 0xFFFF && dca === 0xFFFF) cca = dca = 0;
@@ -250,6 +256,6 @@ const Core = (() => {
     }
     return s;
   }
-  return {BLOCKS, OPS, unhex, hex, serial, locate, decode, diagnose, verdict, endOfService, plan, counterFix, changes, toText, fromText, badRecords};
+  return {BLOCKS, OPS, unhex, hex, serial, locate, decode, diagnose, verdict, endOfService, plan, blocked, counterFix, changes, toText, fromText, badRecords};
 })();
 if (typeof module !== 'undefined') module.exports = Core;

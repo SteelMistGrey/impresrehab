@@ -122,7 +122,7 @@ label.check{display:flex;gap:10px;align-items:flex-start}
         <div class="panel">
           <h2>Backup and refurbish</h2>
           <div class="acts" id="acts"></div>
-          <p class="small dim" style="margin-top:12px">Every write saves a backup first, checks the result, and puts the original back if anything is wrong. These actions change stored records only. They do not charge or repair cells.</p>
+          <p class="small dim" style="margin-top:12px">Every write saves a backup first, checks the result, and puts the original back if anything is wrong. These actions change stored records only. They do not charge or repair cells. Resets and repairs are blocked below 6 V.</p>
         </div>
         <div class="panel"><h2>Backups on this console</h2><div class="scroll" id="snaps"></div></div>
         <div class="panel">
@@ -265,8 +265,8 @@ function actions(mem, mon) {
     card('Back up', 'Saves the full memory on this console. You can download it below.', 'Save backup', () => run(async () => { const n = JSON.parse(await api('/api/backup', {id: S.id})).n; toast(`Backup #${n + 1} saved`); records(); }), none),
     card('Restore from file', 'Writes back a backup file you downloaded from this same battery.', 'Choose file', () => $('file').click(), none)];
   for (const [op, {title}] of Object.entries(Core.OPS)) {
-    let image, off = none;
-    if (mem) try { image = Core.plan(op, mem, mon); if (!Core.changes(mem, image).length) off = {eos: 'No end-of-service mark is set.', errors: 'All error counters are already zero.', repair: 'All checksums are already correct.', recal: 'Already prepared for calibration.'}[op]; }
+    let image, off = none || (Core.blocked(mon) && Core.blocked(mon) + '.');
+    if (!off) try { image = Core.plan(op, mem, mon); if (!Core.changes(mem, image).length) off = {eos: 'No end-of-service mark is set.', errors: 'All error counters are already zero.', repair: 'All checksums are already correct.', recal: 'Already prepared for calibration.'}[op]; }
     catch (e) { off = e.message + '.'; }
     cards.push(card(title, ABOUT[op], title, () => confirmWrite(title, image, RISK[op]), off));
   }

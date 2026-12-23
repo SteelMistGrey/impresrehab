@@ -27,6 +27,7 @@ Some "dead" IMPRES packs have good cells but a damaged record in their memory ch
 **This changes data, not cells.** It cannot fix worn or over-discharged cells, and it does not charge anything.
 
 - Do not charge a lithium pack that is swollen, leaking, damaged or deeply discharged. It can catch fire.
+- Resets and repairs are blocked when the chip reads under 6 V. Only restoring a backup is allowed there. This is a safeguard, not proof that a pack above 6 V is safe.
 - Measure B+ with a multimeter. The voltage on the page is measured at the chip and can be wrong on a dead pack.
 - Stay with a repaired pack during its first charge, on a surface that will not burn.
 - Do not rely on a repaired pack for emergency or safety work until a genuine IMPRES charger has measured it. Modified packs should not be used where an intrinsically safe battery is required.

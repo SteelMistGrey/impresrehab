@@ -2,6 +2,11 @@
 const C = require('./core.js'), assert = require('assert');
 const cases = JSON.parse(require('fs').readFileSync(process.argv[2]));
 const count = {};
+for (const [raw, ok] of [[0, 0], [216, 0], [586, 0], [587, 1], [840, 1], [1023, 1], [1024, 0], [65535, 0]]) {
+  const m = new Uint8Array(64); m.set([raw & 255, raw >> 8], 3);
+  assert.strictEqual(!C.blocked(m), !!ok, 'voltage limit at ' + raw);
+}
+assert(C.blocked(null));
 for (const c of cases) {
   const [rom, mem, mon] = [C.unhex(c.rom), C.unhex(c.mem), c.mon ? C.unhex(c.mon) : null];
   const r = C.decode(rom, mem, mon);

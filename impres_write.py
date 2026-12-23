@@ -90,6 +90,9 @@ def main():
         sys.exit(0 if ok and not print("Restored and verified.") else "RESTORE FAILED")
 
     rom, original, text = b.read(a.what.upper())
+    mon = parse(text)[2]
+    if not mon or not 587 <= mon[3] | mon[4] << 8 <= 1023:  # same limit as the web console
+        sys.exit("STOP: needs a reading of at least 6 V at the chip. Nothing written.")
     path = HERE / "backups" / f"{serial_no(rom)}_{datetime.datetime.now():%Y%m%d-%H%M%S}_before-write.txt"
     path.parent.mkdir(exist_ok=True)
     with open(path, "x") as f:

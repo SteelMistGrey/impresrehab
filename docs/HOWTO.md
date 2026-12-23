@@ -78,6 +78,10 @@ Open **http://impres-console.local**, or the IP address the command prints. The 
 | Prepare for recalibration | For packs with new cells. Clears learned capacity and history. Experimental |
 | Fix lifetime counters | Replaces an impossible total with an estimate. Writes to both chips |
 
+**Below 6 V at the chip, all resets and repairs are blocked,** on the page and in the firmware. The same applies if the voltage cannot be read. You can still save backups, and restore one stored on the console.
+
+![Resets blocked on an over-discharged pack](screenshots/do-not-charge.png)
+
 Every write shows the exact bytes first:
 
 ![Confirming a one-byte repair](screenshots/repair-confirm.png)
