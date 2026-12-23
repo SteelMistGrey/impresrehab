@@ -63,3 +63,21 @@ A genuine IMPRES charger is still needed to measure capacity.
 - Does an IMPRES charger tolerate being cut off partway, or does it record an error in the battery?
 - Can the ESP32 and the charger share the data line, or does it need a switch too?
 - How far off is the charge level after several partial cycles?
+
+## Slow equalizing charge for nickel packs
+
+**Goal:** even out the cells in a NiMH or NiCd pack that has lost capacity through imbalance.
+
+- Charge at about a tenth of the rated capacity per hour, for 14 to 16 hours. Full cells turn the extra charge into a little heat while the weaker ones catch up
+- **Nickel only.** Refuse if the chemistry reads as Li-ion or cannot be read
+- Needs a real current limit, so it depends on the charge control above. Option B's lithium charger chip will not do this job
+- Stop on time, on temperature, or if the battery stops answering. The time and heat limits must also work without the ESP32
+- Do it occasionally, not on every charge
+- Some NiMH cells tolerate long slow charging poorly, so check the cell maker's limits first
+- Compare the measured capacity before and after to see whether it helped
+
+We have not read a real nickel pack yet, so that comes first.
+
+### Not planned: balancing Li-ion packs
+
+The same current passes through both cells, and the contacts give no access to the point between them, so they cannot be balanced from outside. The cases are sonically welded, so adding a balance wire is not practical. Raising the voltage to force it could overcharge a cell and cause a fire.
