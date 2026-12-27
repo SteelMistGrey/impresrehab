@@ -76,7 +76,7 @@ A genuine IMPRES charger is still needed to measure capacity.
 - Some NiMH cells tolerate long slow charging poorly, so check the cell maker's limits first
 - Compare the measured capacity before and after to see whether it helped
 
-We have not read a real nickel pack yet, so that comes first.
+We have read one real nickel pack, an NNTN4435B (Ni-MH), but not charged one.
 
 ### Not planned: balancing Li-ion packs
 

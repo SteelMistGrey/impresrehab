@@ -4,6 +4,7 @@
 //   write <16 hex ROM> <hex address> <hex data, within one 32-byte page>
 // Commands at 115200 baud, newline terminated: scan | dump | vad | vadset | pulse | pins | net | netscan | wifi | setup
 #include <OneWire.h>
+#include "packwire.h"
 
 // Battery data contact, 4.7k pull-up to 3V3
 #if CONFIG_IDF_TARGET_ESP32
@@ -15,7 +16,7 @@
 #define FAM_MONITOR 0x26
 #define TRIES 3
 
-OneWire ds(DS_PIN);
+PackWire ds(DS_PIN);
 
 void hex(const uint8_t *p, size_t n) {
   for (size_t i = 0; i < n; i++) Serial.printf("%02X", p[i]);

@@ -15,6 +15,8 @@ They only store and measure. There is no program in them, so the rules for refus
 
 The memory chip runs off the data line, so it can answer when the pack is flat. The monitor needs power, and may take it from the Enable contact: one pack measured 0.5 V at B+ while its chip reported 2.17 V. **(ours)**
 
+**Packs that load the data line.** An NNTN4435B (Ni-MH, 2012) never showed up with a plain 4.7 kΩ pull-up. The line rose slowly, hovered near the switching level for about 15 µs, and the chips repeated their presence pulse without stopping. The firmware now drives the line high for a few microseconds each time it lets go (`packwire.h`), and the pack reads the same every time. **(ours)**
+
 **Spare voltage input.** The monitor can measure a second input, VAD, instead of the pack. Bit 3 of its first byte chooses: `1` for the pack, `0` for VAD, and it is kept without power. If VAD went to the point between the cells, it would show each cell's voltage. One healthy PMNN4489A came to us already set to VAD and read 8.29 V before our correction, about the full pack voltage. So on that pack it is probably not the midpoint. We ran `impres.py vad` on one NNTN8128B: the pack read 8.06 V and VAD a steady 0.11 V, so it is not the midpoint there either. Other models are untested. **(ours)**
 
 ## Memory layout
@@ -97,9 +99,9 @@ The charger then showed 65,321 reconditions. We had stored plain zeros, and a ch
 
 - Whether every failed checksum makes a charger refuse a pack. We have one case.
 - Whether "Prepare for recalibration" works on every model. We have one case. The monitor's clock and lifetime counters are not reset by it.
-- How many cells a nickel pack has. We found no cell count in the data, so the console assumes six, which makes 6 V equal to 1.0 V per cell. We have not read a real NiMH or NiCd pack.
+- How many cells a nickel pack has. We found no cell count in the data, so the console assumes six, which makes 6 V equal to 1.0 V per cell. One real NiMH pack, labelled 7.2 V, fits six cells.
 - What header bytes `0x1B` to `0x1E` mean.
 - The meaning of table entries 68 and 110, and parts of the status record.
-- Whether XTS-series IMPRES packs use the same layout.
+- Whether every XTS-series IMPRES pack uses the same layout. Two did: an NTN9862D (Li-ion) and an NNTN4435B (Ni-MH).
 
 **Healthy dumps from more models would help most.** Each gives a known-good record for repairing its siblings. Dumps contain the battery's serial number, so consider that before sharing one.

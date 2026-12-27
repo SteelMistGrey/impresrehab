@@ -52,9 +52,9 @@ The [how-to](docs/HOWTO.md) covers each step, plus the wiring.
 |---|---|
 | ESP32-C3 firmware | Seeed Studio XIAO ESP32C3 |
 | ESP32, S2, S3 and C6 firmware | Builds, **not yet run on a board** |
-| Reading, logging and backups | Real batteries: PMNN4069A and NNTN8128B |
+| Reading, logging and backups | Real batteries: PMNN4069A, NNTN8128B, and from the XTS series NTN9862D and NNTN4435B |
 | Decoding | Four published dumps with matching radio reports, plus a check of the Python and browser versions against each other |
-| NiMH and NiCd packs | Simulated data only, not yet on a battery |
+| NiMH and NiCd packs | Read one real NNTN4435B (Ni-MH). Nothing written to one. NiCd: simulated data only |
 | Repair checksums, including one flipped bit | One real NNTN8128B, then accepted by its charger |
 | Repair wiped header values (PMNN4489A only) | Saved data only, not yet on a battery |
 | Clear end-of-service mark | One real NNTN8128B over USB, then restored |
