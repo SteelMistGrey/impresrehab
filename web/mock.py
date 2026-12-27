@@ -24,7 +24,7 @@ bats.append(variant(bats[0], 1, {chem + 5: first[chem + 5] ^ 8}, {3: 0xEA, 4: 2}
 bats.append(variant(bats[0], 2, {eos + 2: 12, eos + 14: first[eos + 14] - 12 & 255}, {3: 0xCA, 4: 0, 62: 255, 63: 255}))  # flat cells
 for i, b in enumerate(bats): b["id"] = bytes.fromhex(b["e"])[1:7][::-1].hex().upper()
 by = {b["id"]: b for b in bats}
-cur = {"n": "0"}
+cur = {"n": "0", "host": "impres-console"}
 def line(e, d, **k): return dict(t=int(time.time()) - 60, e=e, d=d, **k)
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -40,7 +40,7 @@ class H(BaseHTTPRequestHandler):
                 page += "<script>setTimeout(() => document.querySelector(%s).click(), 1500)</script>" % json.dumps(q["click"]).replace("<", "")
             return self.out(page, "text/html; charset=utf-8")
         if u.path == "/api/state":
-            s = dict(rev=1, here=cur["n"].isdigit(), now=int(time.time()), up=4000, rssi=-57, fw="1.1.2", chip="esp32c3", pin=6, ssid="ExampleWiFi", ip="192.0.2.5", heap=180000, fs=True, used=60000, total=1441792)
+            s = dict(rev=1, here=cur["n"].isdigit(), now=int(time.time()), up=4000, rssi=-57, fw="1.1.2", chip="esp32c3", pin=6, ssid="ExampleWiFi", host=cur["host"], ip="192.0.2.5", heap=180000, fs=True, used=60000, total=1441792)
             if s["here"]: s.update(bats[int(cur["n"])])
             return self.out(json.dumps(s))
         if u.path == "/api/snaps": return self.out(json.dumps([dict(n=0, ok=True, t=int(time.time()) - 86400, why="First seen")]))
@@ -48,5 +48,8 @@ class H(BaseHTTPRequestHandler):
         if u.path == "/api/log": return self.out("\n".join(json.dumps(x) for x in (line("inserted", "Both chips read", mon=by[q["id"]]["mon"]), line("backup", "Saved automatically"), line("note", "B+ measured with a meter"))), "text/plain")
         if u.path == "/api/fleet": return self.out("\n".join(json.dumps(dict(b, backups=1, seen=line("inserted", "", mon=b["mon"]))) for b in bats), "text/plain")
         self.send_error(404)
-    def do_POST(self): self.out('{"up":1,"down":1,"driven":0,"answer":1}' if self.path == "/api/line" else "{}")
+    def do_POST(self):
+        body = dict(urllib.parse.parse_qsl(self.rfile.read(int(self.headers.get("Content-Length", 0))).decode()))
+        if self.path == "/api/host": cur["host"] = body["name"]
+        self.out('{"up":1,"down":1,"driven":0,"answer":1}' if self.path == "/api/line" else "{}")
 HTTPServer(("127.0.0.1", int(sys.argv[1]) if len(sys.argv) > 1 else 8765), H).serve_forever()

@@ -155,6 +155,8 @@ label.check{display:flex;gap:10px;align-items:flex-start}
       <div class="panel"><h2>Data line check</h2><p class="dim">Shows whether the pull-up, wiring and battery chip respond.</p>
         <div class="row" style="margin-top:12px"><button class="btn" id="line">Run check</button><span id="lineout" role="status"></span></div></div>
       <div class="panel"><h2>Console</h2><dl class="stats" id="sys" style="margin:0"></dl></div>
+      <div class="panel"><h2>Name on your network</h2><p class="dim"><label for="host">The web address of this console. Give each one its own name if you have several.</label></p>
+        <form class="row" id="rename" style="margin-top:12px"><input type="text" id="host" maxlength="40" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false"><span>.local</span><button class="btn">Rename</button></form></div>
     </div>
   </section>
 </main>
@@ -212,8 +214,9 @@ function render() {
   const pct = S.total ? Math.round(100 * S.used / S.total) : 0;
   $('link').replaceChildren(badge(S.rssi > -75 ? 'good' : 'warning', S.rssi > -75 ? 'Connected' : 'Weak Wi-Fi'),
     el('span', {textContent: `${S.ssid} ${S.rssi} dBm`}), el('span', {textContent: S.fs ? `Storage ${pct}% used` : 'Storage unavailable'}));
-  $('sys').replaceChildren(...stat([['Address', S.ip], ['Network', S.ssid], ['Signal', S.rssi + ' dBm'], ['Clock', when(S.now)],
+  $('sys').replaceChildren(...stat([['Name', S.host + '.local'], ['Address', S.ip], ['Network', S.ssid], ['Signal', S.rssi + ' dBm'], ['Clock', when(S.now)],
     ['Storage', `${Math.round(S.used / 1024)} of ${Math.round(S.total / 1024)} KB`], ['Free memory', Math.round(S.heap / 1024) + ' KB'], ['Running for', `${Math.floor(S.up / 3600)} h ${Math.floor(S.up / 60) % 60} min`], ['Version', S.fw || 'Unknown'], ['Chip', (S.chip || 'Unknown').toUpperCase().replace(/^ESP32(?=.)/, 'ESP32-')], ['Data pin', 'GPIO' + S.pin]]));
+  if ($('host').dataset.was !== S.host) $('host').value = $('host').dataset.was = S.host;  // leaves typing alone
   $('empty').hidden = S.here; $('bay').hidden = !S.here;
   if (!S.here) { shown = ''; return; }
   const rom = C(S.e), mem = C(S.mem), mon = C(S.mon), r = Core.decode(rom, mem, mon), f = Core.diagnose(rom, mem, mon);
@@ -379,6 +382,15 @@ $('csv').onclick = () => { if (!rows.length) return toast('No batteries to expor
 
 $('line').onclick = () => run(async () => { const l = JSON.parse(await api('/api/line', {}));
   $('lineout').textContent = l.answer ? 'A battery chip answered. The wiring is good.' : l.driven ? 'The line cannot be pulled low. Unplug USB and check for a short to 3V3 or B+.' : !l.up ? 'The line is stuck low. Check for a short to ground.' : !l.down ? 'The pull-up is missing. Check the 4.7k resistor to 3V3.' : 'The line is healthy, but no battery is answering.'; });
+$('rename').onsubmit = e => { e.preventDefault(); const name = $('host').value.trim().toLowerCase().replace(/\.local\.?$/, '');
+  if (!/^[a-z0-9]([a-z0-9-]{0,29}[a-z0-9])?$/.test(name)) return toast('Use 1 to 31 letters, digits or hyphens, with no hyphen at either end', 'warning');
+  if (name === S.host) return toast('That is already its name', 'warning');
+  run(async () => { await api('/api/host', {name}); $('host').value = $('host').dataset.was = S.host = name;
+    if (location.hostname === S.ip) return toast(`Renamed. Its address is now http://${name}.local`);
+    const d = $('dlg'), url = `http://${name}.local/`;  // the old name stops working, so this page has to move
+    d.replaceChildren(el('h2', {id: 'dlgt', textContent: 'Renamed'}), el('p', {}, 'This page has moved to ', el('a', {href: url, textContent: url}), '. The old name no longer works.'),
+      el('p', {className: 'dim', textContent: `If the new name does not open, wait a minute or use http://${S.ip}`}), el('div', {className: 'row'}, el('a', {className: 'btn', href: url, textContent: 'Open it'})));
+    d.showModal(); }); };
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => { document.querySelectorAll('nav button').forEach(x => { x.setAttribute('aria-selected', x === b); $('tab-' + x.dataset.tab).hidden = x !== b; }); if (b.dataset.tab === 'fleet') fleet(); });
 poll();
 </script>

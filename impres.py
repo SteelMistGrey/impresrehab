@@ -354,7 +354,8 @@ def wifi(port):
         time.sleep(2)
         if "status=3 " in (net := talk(port, "net")):
             ip = net.split("ip=")[1].split()[0]
-            print(f"\nConnected. Open http://impres-console.local or http://{ip}")
+            host = net.split("host=")[1].split()[0]
+            print(f"\nConnected. Open http://{host} or http://{ip}")
             return
     print("\nNot connected yet. Check the password, attach the antenna, or move it closer to the router (2.4 GHz only).")
 

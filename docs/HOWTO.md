@@ -90,6 +90,7 @@ You can check the download against `SHA256SUMS.txt` from the same release.
 - **2.4 GHz only.** The board cannot see 5 GHz networks, or join ones that need a user name.
 - **The page may close while connecting,** because the hotspot changes channel to match your router. If the hotspot is gone a minute later, it worked.
 - **A wrong password is not saved.** The hotspot stays open so you can try again.
+- **To change the name,** open **Tools**, then **Name on your network**. This is useful if you have more than one reader. The board keeps the name through updates, but writing the full file again clears it. If you forget it, connect USB and send `net` at 115,200 baud: the reply shows the name. `host NAME` sets a new one.
 - **To change Wi-Fi later,** hold the BOOT button (**B** on the XIAO) for 3 seconds while the board is running. The hotspot also opens by itself if the saved network can't be found for 90 seconds after power-up.
 - **Set it up somewhere you trust.** The hotspot is open, so while you use the setup page someone nearby could pick up the Wi-Fi password you type, or change the settings themselves. It closes once the board is connected. Your Wi-Fi password is stored on the board unencrypted.
 
@@ -101,7 +102,7 @@ Download the **update** file for your chip and write it to **`0x10000`** instead
 esptool write-flash 0x10000 impresrehab-1.1.2-esp32c3-update.bin
 ```
 
-Writing the full file again keeps the logs and backups but clears the Wi-Fi settings. **Don't choose "erase flash"** in any tool unless you want to lose every stored backup.
+Writing the full file again keeps the logs and backups but clears the Wi-Fi settings and the name. **Don't choose "erase flash"** in any tool unless you want to lose every stored backup.
 
 ## 6. Using the page
 
@@ -146,7 +147,7 @@ Every write shows the exact bytes first:
 
 ![All batteries](screenshots/all-batteries.png)
 
-**Tools** checks the wiring and shows the board's status.
+**Tools** checks the wiring, shows the board's status, and changes its name on your network.
 
 ![Tools](screenshots/tools.png)
 
@@ -183,7 +184,7 @@ It also works on a phone:
 | Stuck low | A short to ground |
 | Cannot be pulled low | Unplug USB at once. Look for a short to 3V3 or B+, or a resistor that is far too small |
 
-If `impres-console.local` is slow or not found, use the IP address. `python3 impres.py pulse` shows how the data line reacts.
+If `impres-console.local`, or the name you gave the board, is slow or not found, use the IP address. `python3 impres.py pulse` shows how the data line reacts.
 
 ## 9. Command line tools
 

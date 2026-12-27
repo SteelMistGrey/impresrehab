@@ -318,6 +318,7 @@ void loop() {
   else if (c == "net") netStatus();
   else if (c == "netscan") netScan();
   else if (c == "setup") { setupOpen(); Serial.println("SETUP open"); }
+  else if (c.startsWith("host ")) netHost(c.substring(5));
   else if (c.startsWith("wifi ")) netSave(c.substring(5));
   else if (c.length()) Serial.println("impres_bridge: scan | dump | vad");
   else return;
