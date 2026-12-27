@@ -15,6 +15,8 @@ They only store and measure. There is no program in them, so the rules for refus
 
 The memory chip runs off the data line, so it can answer when the pack is flat. The monitor needs power, and may take it from the Enable contact: one pack measured 0.5 V at B+ while its chip reported 2.17 V. **(ours)**
 
+**Spare voltage input.** The monitor can measure a second input, VAD, instead of the pack. Bit 3 of its first byte chooses: `1` for the pack, `0` for VAD, and it is kept without power. If VAD went to the point between the cells, it would show each cell's voltage. One healthy PMNN4489A came to us already set to VAD and read 8.29 V before our correction, about the full pack voltage. So on that pack it is probably not the midpoint. We ran `impres.py vad` on one NNTN8128B: the pack read 8.06 V and VAD a steady 0.11 V, so it is not the midpoint there either. Other models are untested. **(ours)**
+
 ## Memory layout
 
 - **Header**, `0x000` to `0x01F`: all 32 bytes add up to `0x41` (low byte).

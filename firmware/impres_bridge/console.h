@@ -428,22 +428,6 @@ void apiWrite() {
   fail(500, msg);
 }
 
-bool writeMonitorPage(uint8_t page, const uint8_t *d) {
-  uint8_t b[9];
-  if (!command(bay.m, 0x4E)) return false;  // write scratchpad
-  ds.write(page);
-  ds.write_bytes(d, 8);
-  if (!command(bay.m, 0xBE)) return false;  // read it back before committing
-  ds.write(page);
-  ds.read_bytes(b, 9);
-  // Page 0 also holds live temperature and voltage, so compare only its settings.
-  if (OneWire::crc8(b, 8) != b[8] || (page ? memcmp(b, d, 8) : ((b[0] ^ d[0]) & 0x0F) || b[7] != d[7])) return false;
-  if (!command(bay.m, 0x48)) return false;  // copy to EEPROM
-  ds.write(page);
-  delay(15);
-  return true;
-}
-
 // Sets page 7 (calibration + lifetime counters) with measurement paused, as the chip requires,
 // then leaves measurement on. Success means a fresh read shows exactly the wanted page.
 bool setCounters(const uint8_t *page7) {
@@ -453,10 +437,10 @@ bool setCounters(const uint8_t *page7) {
     uint8_t p0[8];
     memcpy(p0, cur, 8);
     p0[0] = cur[0] & 0x0C;
-    bool ok = writeMonitorPage(0, p0) && writeMonitorPage(7, page7);
+    bool ok = writeMonitorPage(bay.m, 0, p0) && writeMonitorPage(bay.m, 7, page7);
     p0[0] |= 0x03;
     bool on = false;
-    for (int k = 0; k < 5 && !on; k++) on = writeMonitorPage(0, p0) && readMonitor(bay.m, cur) && (cur[0] & 3) == 3 && cur[7] == p0[7];
+    for (int k = 0; k < 5 && !on; k++) on = writeMonitorPage(bay.m, 0, p0) && readMonitor(bay.m, cur) && (cur[0] & 3) == 3 && cur[7] == p0[7];
     delay(100);  // a few measurement cycles, in case the chip puts an old value back
     if (ok && on && readMonitor(bay.m, cur) && !memcmp(cur + 56, page7, 8)) {
       memcpy(bay.mon, cur, 64);

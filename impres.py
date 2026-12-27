@@ -6,6 +6,8 @@
   impres.py pulse [--port /dev/ttyUSB0]    show how the data line reacts to a reset
   impres.py wifi [--port /dev/ttyUSB0]     set the web console's Wi-Fi (asks for the password)
   impres.py read [--port /dev/ttyUSB0]     saves the raw dump, then decodes it
+  impres.py vad [--port /dev/ttyUSB0]      measure the monitor's spare input, then put its setting back
+  impres.py vad-restore dumps/FILE.txt     put that setting back if the test was interrupted
   impres.py decode dumps/FILE.txt
   impres.py diagnose dumps/FILE.txt        list faults that could make a charger or radio reject it
 
@@ -273,6 +275,71 @@ def talk(port, cmd):
     sys.exit("No complete reply from the ESP32. Got:\n" + "\n".join(out))
 
 
+def save(text):
+    rom = parse(text)[0]
+    name = rom[1:7][::-1].hex().upper() if rom else "no-eeprom"
+    path = HERE / "dumps" / f"{name}_{datetime.datetime.now():%Y%m%d-%H%M%S}.txt"
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(text + "\n")
+    print("saved", path)
+    return path
+
+
+def judge_vad(pack, vad):
+    """Say what the spare input seems to be wired to. Both are lists of readings in volts."""
+    p, v = sum(pack) / len(pack), sum(vad) / len(vad)
+    if max(vad) - min(vad) > 0.1:
+        return "drifting: probably not connected"
+    if v < 0.5:
+        return "near 0 V: not connected, or tied to (-)"
+    if 0.4 <= v / p <= 0.6:
+        return (f"about half the pack: could be the point between the cells. If so, lower half {v:.2f} V, "
+                f"upper half {p - v:.2f} V. Confirm on other packs: a resistor divider looks the same")
+    if v / p > 0.9:
+        return "about the full pack voltage: not the point between the cells"
+    return "no clear match"
+
+
+def monitor_setting(text):
+    """Return (monitor ROM in hex, 1 if it measures the pack or 0 for the spare input)."""
+    for line in text.splitlines():
+        p = line.split()
+        if len(p) == 3 and p[0] == "MONITOR":
+            return p[1], bytes.fromhex(p[2])[0] >> 3 & 1
+    sys.exit("No monitor chip data. Nothing was changed.")
+
+
+def vad_restore(port, path):
+    rom, pack = monitor_setting(pathlib.Path(path).read_text())
+    if "RESTORED" not in talk(port, f"vadset {rom} {pack}").splitlines():
+        sys.exit("NOT RESTORED: is the same battery connected?")
+    print("Restored and verified.")
+
+
+def vad(port):
+    before = talk(port, "dump")
+    monitor_setting(before)
+    path = save(before)
+    undo = f"Put the same battery back and run: impres.py vad-restore '{path}'"
+    print("Leave the battery in place until this finishes.")
+    try:
+        text = talk(port, "vad")
+    except BaseException:
+        print("INTERRUPTED: the setting may not have been put back.", undo)
+        raise
+    print(text)
+    lines = text.splitlines()
+    if "impres_bridge:" in text:
+        sys.exit("The board's firmware is too old for this test. Nothing was changed.")
+    if any(l.startswith("WAS ") for l in lines) and "RESTORED" not in lines and "nothing was changed" not in text:
+        sys.exit("NOT RESTORED. " + undo)
+    got = {p[0]: [int(x) / 100 for x in p[1:]] for p in map(str.split, lines)
+           if p and p[0] in ("PACK", "VAD") and len(p) == 6 and all(x.isdigit() for x in p[1:])}
+    if len(got) != 2:
+        sys.exit("The test did not get both readings.")
+    print("Spare input:", judge_vad(got["PACK"], got["VAD"]))
+
+
 def wifi(port):
     import getpass
     ssid = input("Wi-Fi name (2.4 GHz): ").strip()
@@ -294,7 +361,7 @@ def wifi(port):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("action", choices=["wifi", "scan", "pulse", "pins", "read", "decode", "diagnose"])
+    ap.add_argument("action", choices=["wifi", "scan", "pulse", "pins", "read", "vad", "vad-restore", "decode", "diagnose"])
     ap.add_argument("file", nargs="?")
     ap.add_argument("--port")
     a = ap.parse_args()
@@ -307,6 +374,10 @@ def main():
         for sev, msg in diagnose(*parse(text)) or [("OK", "no faults found")]:
             print(f"{sev:5} {msg}")
         return
+    if a.action == "vad":
+        return vad(a.port)
+    if a.action == "vad-restore":
+        return vad_restore(a.port, a.file or ap.error("vad-restore needs the dump saved by the test"))
     if a.action == "wifi":
         return wifi(a.port)
     text = talk(a.port, "dump" if a.action == "read" else a.action)
@@ -314,11 +385,7 @@ def main():
     if a.action == "read":
         rom, mem, mon = parse(text)
         if mem or mon:
-            name = rom[1:7][::-1].hex().upper() if rom else "no-eeprom"
-            path = HERE / "dumps" / f"{name}_{datetime.datetime.now():%Y%m%d-%H%M%S}.txt"
-            path.parent.mkdir(exist_ok=True)
-            path.write_text(text + "\n")
-            print("saved", path)
+            save(text)
         show(text)
 
 

@@ -193,9 +193,12 @@ The same firmware answers over USB. These need Python 3, `pip install pyserial` 
 python3 impres.py read                     # save a dump and decode it
 python3 impres.py diagnose dumps/FILE.txt  # list faults
 python3 impres.py wifi                     # set the Wi-Fi without the hotspot
+python3 impres.py vad                      # what is the monitor's spare input wired to?
 python3 watch.py                           # log batteries one after another
 python3 impres_write.py restore FILE.txt   # write a backup to the same battery
 ```
+
+`vad` needs firmware built from this version of the project. It changes one setting in the monitor chip for a few seconds, then puts it back. The chip keeps that setting without power, so **leave the battery in place until it finishes.** If it is interrupted, run `python3 impres.py vad-restore` with the dump file it saved first. It refuses packs under 6 V.
 
 Downloads from the page use the same format as `dumps/`. Both `dumps/` and `backups/` are ignored by git, because they contain battery serial numbers.
 

@@ -62,6 +62,7 @@ The [how-to](docs/HOWTO.md) covers each step, plus the wiring.
 | Restore from the page | Logic only, not yet on a battery |
 | Fix lifetime counters | Saved data only, not yet on a battery |
 | Prepare for recalibration | One real NNTN8128B: an IMPRES charger accepted it and measured its capacity again. **Experimental** |
+| Spare voltage input test (`impres.py vad`) | One real NNTN8128B: setting restored, nothing else changed |
 | Fix cycle counts | Saved data only, not yet on a battery |
 
 ## Licence

@@ -1,7 +1,8 @@
 // USB bridge for Motorola IMPRES batteries (DS2433 EEPROM + DS2438 monitor).
-// Only "write" and the web console's confirmed actions modify a battery, and only its EEPROM.
+// Only these modify a battery: "write" (memory chip), the web console's confirmed actions, and
+// "vad" / "vadset" (the monitor's input choice, which "vad" puts back).
 //   write <16 hex ROM> <hex address> <hex data, within one 32-byte page>
-// Commands at 115200 baud, newline terminated: scan | dump | pulse | pins | net | netscan | wifi | setup
+// Commands at 115200 baud, newline terminated: scan | dump | vad | vadset | pulse | pins | net | netscan | wifi | setup
 #include <OneWire.h>
 
 // Battery data contact, 4.7k pull-up to 3V3
@@ -224,7 +225,76 @@ void writeEeprom(const String &args) {
   else Serial.println("COMMITTED");
 }
 
+bool writeMonitorPage(const uint8_t *rom, uint8_t page, const uint8_t *d) {
+  uint8_t b[9];
+  if (!command(rom, 0x4E)) return false;  // write scratchpad
+  ds.write(page);
+  ds.write_bytes(d, 8);
+  if (!command(rom, 0xBE)) return false;  // read it back before committing
+  ds.write(page);
+  ds.read_bytes(b, 9);
+  // Page 0 also holds live temperature and voltage, so compare only its settings.
+  if (OneWire::crc8(b, 8) != b[8] || (page ? memcmp(b, d, 8) : ((b[0] ^ d[0]) & 0x0F) || b[7] != d[7])) return false;
+  if (!command(rom, 0x48)) return false;  // copy to EEPROM
+  ds.write(page);
+  delay(15);
+  return true;
+}
+
 #include "console.h"
+
+// The monitor measures one of two inputs: pack voltage (bit set) or its spare input, VAD (bit clear).
+// The choice is kept without power, so whoever changes it must put it back.
+#define AD_BIT 0x08
+
+// Success means a fresh read shows the wanted input and the other settings unchanged.
+bool selectInput(const uint8_t *rom, bool pack) {
+  uint8_t cur[64], p0[8];
+  if (!present(rom) || !readMonitor(rom, cur)) return false;
+  if (!!(cur[0] & AD_BIT) == pack) return true;
+  memcpy(p0, cur, 8);
+  p0[0] = (cur[0] & 0x07) | (pack ? AD_BIT : 0);
+  return writeMonitorPage(rom, 0, p0) && readMonitor(rom, cur) && (cur[0] & 0x0F) == p0[0] && cur[7] == p0[7];
+}
+
+// Keeps trying for a few seconds, in case the battery was bumped.
+bool restoreInput(const uint8_t *rom, bool pack) {
+  for (uint32_t t0 = millis(); millis() - t0 < 5000; delay(200))
+    if (selectInput(rom, pack)) return true;
+  return false;
+}
+
+bool printInput(const uint8_t *rom, bool pack) {
+  uint8_t m[64];
+  Serial.print(pack ? "PACK" : "VAD");
+  for (int i = 0; i < 5; i++) {
+    if (!readMonitor(rom, m) || !!(m[0] & AD_BIT) != pack) { Serial.println(" ERR"); return false; }
+    Serial.printf(" %d", (m[3] | m[4] << 8) & 0x3FF);  // units of 10 mV
+  }
+  Serial.println();
+  return true;
+}
+
+// Measures both inputs, then puts the original choice back.
+void vadTest() {
+  uint8_t e[8], rom[8], m[64];
+  if (!(scan(e, rom) & 2) || !readMonitor(rom, m)) { Serial.println("ERR monitor chip not read, nothing was changed"); return; }
+  if (!enoughVoltage(m)) { Serial.println("ERR under 6 V or no valid voltage, nothing was changed"); return; }
+  bool was = m[0] & AD_BIT;
+  Serial.printf("WAS %s\n", was ? "PACK" : "VAD");
+  if (!printInput(rom, was)) { Serial.println("ERR unsteady reading, nothing was changed"); return; }
+  if (selectInput(rom, !was)) printInput(rom, !was);
+  else Serial.println("ERR could not switch the input");
+  Serial.println(restoreInput(rom, was) ? "RESTORED" : "ERR NOT RESTORED");
+}
+
+// "vadset <16 hex ROM> <1 pack | 0 VAD>": finishes a restore that was interrupted.
+void vadSet(const String &args) {
+  uint8_t rom[8];
+  if (args.length() != 18 || args[16] != ' ' || (args[17] != '0' && args[17] != '1') || unhex(args.substring(0, 16), rom, 8) != 8 ||
+      (rom[0] & 0x7F) != FAM_MONITOR || OneWire::crc8(rom, 7) != rom[7]) { Serial.println("ERR bad arguments"); return; }
+  Serial.println(restoreInput(rom, args[17] == '1') ? "RESTORED" : "ERR NOT RESTORED");
+}
 
 void setup() {
   Serial.begin(115200);
@@ -242,12 +312,14 @@ void loop() {
   else if (c == "dump") dump();
   else if (c == "pulse") pulse();
   else if (c.startsWith("write ")) writeEeprom(c.substring(6));
+  else if (c == "vad") vadTest();
+  else if (c.startsWith("vadset ")) vadSet(c.substring(7));
   else if (c == "pins") pins();
   else if (c == "net") netStatus();
   else if (c == "netscan") netScan();
   else if (c == "setup") { setupOpen(); Serial.println("SETUP open"); }
   else if (c.startsWith("wifi ")) netSave(c.substring(5));
-  else if (c.length()) Serial.println("impres_bridge: scan | dump");
+  else if (c.length()) Serial.println("impres_bridge: scan | dump | vad");
   else return;
   Serial.println("END");
 }
