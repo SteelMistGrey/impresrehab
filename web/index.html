@@ -35,6 +35,7 @@ main{max-width:1320px;margin:0 auto;padding:20px 24px 60px}
 .ring text{fill:var(--ink);text-anchor:middle}
 .id{text-align:center}
 .id .part{font:600 24px/1.3 var(--mono)}
+.id .chem{display:inline-block;margin:4px 0 6px;padding:1px 10px;border:1px solid var(--accent);color:var(--accent);font-weight:600}.id .chem.none{border-color:#4a606e;color:var(--dim)}
 .badge{display:inline-flex;align-items:center;gap:8px;font-weight:600}
 .badge i,.find i{flex:none;font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font:700 13px/1 system-ui;background:var(--c);color:#fff}
 [data-s=warning]{--c:var(--warning)}[data-s=good]{--c:var(--good)}[data-s=serious]{--c:var(--serious)}[data-s=critical]{--c:var(--critical)}[data-s=note]{--c:#3d5563}
@@ -112,7 +113,7 @@ label.check{display:flex;gap:10px;align-items:flex-start}
       <div class="stack">
         <div class="panel unit">
           <svg class="ring" id="ring" viewBox="0 0 200 178" role="img"></svg>
-          <div class="id"><div class="part" id="part"></div><div class="num dim small" id="serial"></div></div>
+          <div class="id"><div class="part" id="part"></div><div class="chem" id="chem"></div><div class="num dim small" id="serial"></div></div>
           <div class="verdict" id="verdict"></div>
           <dl class="stats" id="stats"></dl>
         </div>
@@ -237,7 +238,8 @@ function live(r, f) {
   $('ring').innerHTML = ticks + arc(100, 10, 'var(--track)') + (h ? arc(Math.max(1, h), 10, `var(--${sev})`) : '') +
     `<text x="100" y="112" font-size="44" font-weight="650">${h == null ? '--' : h + '%'}</text><text x="100" y="136" font-size="13" style="fill:var(--dim)">${r.uncalibrated ? 'Not calibrated' : 'Health'}</text>`;
   $('ring').setAttribute('aria-label', h == null ? 'Health unknown' : `Health ${h} percent`);
-  $('part').textContent = r.part || 'Unknown model'; $('serial').textContent = 'Serial ' + S.id;
+  $('part').textContent = r.part || 'Unknown model';
+  $('chem').textContent = {NiMH: 'Ni-MH', NiCd: 'Ni-Cd', 'Li-ion': 'Li-ion'}[r.chemistry] || 'Chemistry unknown'; $('chem').classList.toggle('none', !/^(Ni|Li)/.test(r.chemistry)); $('serial').textContent = 'Serial ' + S.id;
   const [s, title, text] = Core.verdict(r, f), v = $('verdict');
   v.dataset.s = s; v.replaceChildren(badge(s, title), el('p', {className: 'small', textContent: text}));
   const age = r.manufactured ? (Date.now() - Date.parse(r.manufactured)) / 31556952000 : null;
