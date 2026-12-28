@@ -54,9 +54,9 @@ The [how-to](docs/HOWTO.md) covers each step, plus the wiring.
 |---|---|
 | ESP32-C3 firmware | Seeed Studio XIAO ESP32C3 and an ESP32-C3 SuperMini |
 | ESP32, S2, S3 and C6 firmware | Builds, **not yet run on a board** |
-| Reading, logging and backups | 19 real batteries, seven models from the XPR, APX and XTS series: [the list](docs/NOTES.md#packs-we-have-read) |
+| Reading, logging and backups | 20 real batteries, seven models: [the list](docs/NOTES.md#packs-we-have-read). XPR, APX and XTS packs have all been read with the 1.2.0 code |
 | Decoding | Four published dumps with matching radio reports, plus a check of the Python and browser versions against each other |
-| NiMH and NiCd packs | Read four real NNTN4435B (Ni-MH), and cleared the error counters on one. NiCd: simulated data only |
+| NiMH and NiCd packs | Read five real NNTN4435B (Ni-MH), and cleared the error counters on one. NiCd: simulated data only |
 | Repair checksums, including one flipped bit | One real NNTN8128B, then accepted by its charger |
 | Repair wiped header values (PMNN4489A only) | One real PMNN4489A: written and verified. Not yet tried in a charger |
 | Clear end-of-service mark | Three real NNTN8128B, one over USB and two from the page |

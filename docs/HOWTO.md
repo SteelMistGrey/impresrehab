@@ -167,7 +167,7 @@ It also works on a phone:
    | Under 4 V | Most likely ruined. Do not charge | Very flat. Charge it, and expect a bad cell if it stays under 6 V |
    | Near 0 V | Flat, or the protection circuit has shut off | Fully flat, or a broken connection |
 
-   The label or part number tells you the type. If you aren't sure, use the Li-ion column. The console does the same when it cannot read the chemistry. **The nickel advice assumes six cells.** That fits the four Ni-MH packs we have read, which are labelled 7.2 V. We have not yet charged one by this advice.
+   The label or part number tells you the type. If you aren't sure, use the Li-ion column. The console does the same when it cannot read the chemistry. **The nickel advice assumes six cells.** That fits the five Ni-MH packs we have read, which are labelled 7.2 V. We have not yet charged one by this advice.
 
 3. **Read it** on the page. A chip in a dead pack may be running from the reader's own 3.3 V, so trust the meter.
 4. **"Needs repair" with 6 V or more is the best case.** Download the backup, then use Repair checksums. If the box shows a change to the value itself, it found the flipped bit. If it changes only the checksum, compare the record with a healthy pack of the same model first.

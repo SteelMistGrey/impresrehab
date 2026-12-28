@@ -17,13 +17,13 @@ The memory chip runs off the data line, so it can answer when the pack is flat. 
 
 **Packs that load the data line.** None of our NNTN4435B (Ni-MH) packs showed up with a plain 4.7 kΩ pull-up, though Li-ion packs did. The line rose slowly, hovered near the switching level for about 15 µs, and the chips repeated their presence pulse without stopping. The pack we measured had 7.4 V and clean contacts, so neither a flat pack nor dirt was the cause.
 
-The firmware now drives the line high for a moment each time it lets go: 2 µs when reading a bit, 8 µs after a reset or a written bit. It reads each bit about 10 µs after the bit starts (`packwire.h`, `packwire.cpp`). On that pack, 12 full reads in a row were identical and 25 of 25 searches found both chips. Li-ion packs still read and write normally. **(ours)**
+The firmware now drives the line high for a moment each time it lets go: 2 µs when reading a bit, 8 µs after a reset or a written bit. It reads each bit about 10 µs after the bit starts (`packwire.h`, `packwire.cpp`). On that pack, 12 full reads in a row were identical and 25 of 25 searches found both chips. Li-ion packs still read and write normally: we have checked packs from the XPR, APX and XTS series. **(ours)**
 
 **Spare voltage input.** The monitor can measure a second input, VAD, instead of the pack. Bit 3 of its first byte chooses: `1` for the pack, `0` for VAD, and it is kept without power. If VAD went to the point between the cells, it would show each cell's voltage. Two of our three PMNN4489A packs came to us already set to VAD, and read 8.29 V and 8.35 V there, about the full pack voltage. So on that model it is probably not the midpoint. We ran `impres.py vad` on one NNTN8128B: the pack read 8.06 V and VAD a steady 0.11 V, so it is not the midpoint there either. Other models are untested. **(ours)**
 
 ## Packs we have read
 
-All 19 use the same two chips and the memory layout below. **(ours)**
+All 20 use the same two chips and the memory layout below. **(ours)**
 
 | Model | Series | Chemistry | Rated in the chip | Packs | Health |
 |---|---|---|---|---|---|
@@ -33,7 +33,7 @@ All 19 use the same two chips and the memory layout below. **(ours)**
 | NNTN8128B | APX | Li-ion | 1,900 mAh | 5 | 38 to 77% |
 | NTN9862D | XTS 3000, 3500, 5000 | Li-ion | 2,750 mAh | 1 | 59% |
 | NNTN7335A | XTS 1500, 2500 | Li-ion | 2,700 mAh | 1 | 24% |
-| NNTN4435B | XTS 3000, 3500, 5000 | Ni-MH | 1,800 mAh | 4 | 10 to 61% |
+| NNTN4435B | XTS 3000, 3500, 5000 | Ni-MH | 1,800 mAh | 5 | 10 to 63% |
 
 The series come from Motorola and dealer listings. The rest was read from the packs, with health as of the latest reading.
 
@@ -82,13 +82,15 @@ An NNTN7335A has the opposite fault: 40,731 Ah in against 192 Ah out, with the c
 
 **Wiped header values.** A 99% healthy PMNN4489A failed its header checksum. Bytes `0x1B` to `0x1E` were `FF`, the checksum was `05`, and `0x20` was `FF`. Our other two PMNN4489A and both PMNN4489B packs have `07 44 0B B8`, `A6` and `4C` there. The roman885-85 project has dumps with the same `05`, one of them written by a charger that rebuilt a blank chip's header from the monitor's copy. That copy does not include these bytes, which would explain the loss. Recalculating the checksum alone gives `B8` and hides the damage, so the repair now puts all six bytes back. We ran it on this pack: the write verified and the header passes its check. We have not recorded a charger visit since.
 
-**A clock 78 years old.** A 91% healthy PMNN4489A from 2016 had a clock at 28,600 days. Clearing its highest bit gives 3,745, about right for its age. The charger had stored its own dates from the wrong clock, so everything still agreed. Correcting only the clock would put the last charge far in the future, so we left it.
+**A clock 78 years old.** A 91% healthy PMNN4489A from 2016 had a clock at 28,600 days. Clearing its highest bit gives 3,745, about right for its age. The charger had stored its own dates from the wrong clock, so everything still agreed. Correcting only the clock would put the last charge far in the future, so we left it. The pack has since had another charge on an IMPRES charger, which added one to its count, so the wrong clock did not stop it from being accepted.
 
 **A recalibrated pack.** An NNTN8128B at 59% was put through "Prepare for recalibration", then onto an IMPRES charger. The charger accepted it and stored a new capacity: 1,153 mAh, against 1,117 before. The first figure had been about right, and the reset gained nothing. It is a way to measure again, not a repair.
 
 The charger then showed 65,321 reconditions. We had stored plain zeros, and a charger reads a plain zero in an encoded count as 65,320, then adds one. The reset did get a charger to calibrate this pack, so we left it as it is and added "Fix cycle counts" for afterwards. We have not seen what a factory-fresh pack stores there.
 
 **A flat Ni-MH pack with a lost clock.** An NNTN4435B from 2010 read 4.64 V and 10% health. Its clock said 238 days, far behind its own last charger visit, so the monitor had lost power and started again. The stored charge level cannot be trusted on a pack like this. The console marks it Flat and blocks writes.
+
+**A Ni-MH pack near 0 V.** An NNTN4435B from 2010 read 0 V at first and about 3 V later. The monitor's clock had restarted from zero, its current reading was stuck at full scale, and its temperature reading climbed from 27 to 127 °C, the highest it can show. We think the monitor was running on the reader's own weak supply, which makes those readings meaningless, but we did not measure the pack to check. The memory chip still read the same all 23 times.
 
 **Truly dead.** An NNTN8128B with 0.5 V at B+ and a clock that stopped years ago. Useful only for testing writes.
 
