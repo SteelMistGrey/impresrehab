@@ -2,9 +2,9 @@
 
 ## 1. Parts
 
-- An ESP32 board with at least 4 MB of flash. We use a Seeed Studio XIAO ESP32C3 with its antenna attached. [Other boards](#other-esp32-boards) should work but are untested
+- An ESP32 board with at least 4 MB of flash. We use a Seeed Studio XIAO ESP32C3 with its antenna attached, and an ESP32-C3 SuperMini. [Other boards](#other-esp32-boards) should work but are untested
 - One 4.7 kΩ and one 5.6 kΩ resistor
-- Something to hold the battery, such as an old XPR-series charger base
+- Something to hold the battery, such as an old charger base for your radio series
 - USB data cable, thin wire, and a multimeter
 
 A charger base is used only as a holder. **Disconnect its circuit board from the Data and Enable contacts, and keep its power off.**
@@ -27,7 +27,7 @@ The wiring is the same, but the DATA wire and its 4.7 kΩ resistor go to the pin
 
 | Chip | Data pin | Tested |
 |---|---|---|
-| ESP32-C3 | GPIO6 (marked D4 on the XIAO) | Yes, on the XIAO |
+| ESP32-C3 | GPIO6 (marked D4 on the XIAO) | Yes, on the XIAO and the SuperMini |
 | ESP32 (original) | GPIO4 | No |
 | ESP32-S2, S3, C6 | GPIO6 | No |
 
@@ -39,7 +39,7 @@ The wiring is the same, but the DATA wire and its 4.7 kΩ resistor go to the pin
 
 - **B+ must never touch the board.** It carries up to about 8.4 V, and the pins tolerate 3.3 V.
 - **Find the contacts with a meter first.** The order (−), DATA, ENABLE, B+ is from one XPR-series base. Others may differ.
-- **Check the resistor values.** We lost an hour to a 4.7 Ω resistor in place of 4.7 kΩ. It holds the line so firmly that no battery can answer.
+- **Check the resistor values.** We lost an hour to a 4.7 Ω resistor in place of 4.7 kΩ. It holds the line so firmly that no battery can answer. A wrong resistor caught us on a second board too, so measure each one before fitting it.
 - Power the XIAO from USB only. Do not connect its 5V pin to the charger while USB is plugged in.
 
 ## 3. Put the firmware on the board
@@ -74,7 +74,7 @@ esptool write-flash 0x0 impresrehab-1.1.2-esp32c3-full.bin
 
 Add `--port` and the port name if it isn't found, such as `--port COM5` or `--port /dev/ttyACM0`. Versions of esptool before 5 use `esptool.py` and `write_flash`.
 
-**If the board isn't found,** hold its BOOT button (**B** on the XIAO) while plugging in the USB cable, then let go and try again.
+**If the board isn't found,** hold its BOOT button (**B** on the XIAO) while plugging in the USB cable, then let go and try again. If the board seems dead after that, unplug it and plug it back in **without** holding BOOT.
 
 You can check the download against `SHA256SUMS.txt` from the same release.
 
@@ -106,7 +106,7 @@ Writing the full file again keeps the logs and backups but clears the Wi-Fi sett
 
 ## 6. Using the page
 
-**Battery bay.** Insert a battery and wait a few seconds. It is read, logged and backed up automatically.
+**Battery bay.** Insert a battery and wait a few seconds. It is read, logged and backed up automatically. The chemistry (Li-ion, Ni-MH or Ni-Cd) is shown under the model name. **Chemistry unknown** means that record could not be read.
 
 ![A serviceable battery](screenshots/bay-serviceable.png)
 
@@ -167,7 +167,7 @@ It also works on a phone:
    | Under 4 V | Most likely ruined. Do not charge | Very flat. Charge it, and expect a bad cell if it stays under 6 V |
    | Near 0 V | Flat, or the protection circuit has shut off | Fully flat, or a broken connection |
 
-   The label or part number tells you the type. If you aren't sure, use the Li-ion column. The console does the same when it cannot read the chemistry. **The nickel advice assumes six cells and has not been tested on a real nickel pack.**
+   The label or part number tells you the type. If you aren't sure, use the Li-ion column. The console does the same when it cannot read the chemistry. **The nickel advice assumes six cells.** That fits the four Ni-MH packs we have read, which are labelled 7.2 V. We have not yet charged one by this advice.
 
 3. **Read it** on the page. A chip in a dead pack may be running from the reader's own 3.3 V, so trust the meter.
 4. **"Needs repair" with 6 V or more is the best case.** Download the backup, then use Repair checksums. If the box shows a change to the value itself, it found the flipped bit. If it changes only the checksum, compare the record with a healthy pack of the same model first.
@@ -179,7 +179,7 @@ It also works on a phone:
 
 | Tools check says | Try |
 |---|---|
-| Healthy, but no battery is answering | Reseat it, clean the contacts, try a known-good IMPRES pack |
+| Healthy, but no battery is answering | Reseat it, clean the contacts, try a known-good IMPRES pack. If only Ni-MH packs are missed, the firmware is too old: release 1.1.2 and earlier may not see them |
 | Pull-up is missing | The 4.7 kΩ from 3V3 to D4 |
 | Stuck low | A short to ground |
 | Cannot be pulled low | Unplug USB at once. Look for a short to 3V3 or B+, or a resistor that is far too small |
