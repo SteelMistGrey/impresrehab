@@ -12,10 +12,10 @@ Some "dead" IMPRES packs have good cells but a damaged record in their memory ch
 
 1. Download the **full** file for your chip from the [latest release](https://github.com/SteelMistGrey/impresrehab/releases/latest). There is one each for ESP32, ESP32-S2, S3, C3 and C6. Only the C3 has been tested on hardware, on a Seeed Studio XIAO and a SuperMini board.
 
-   > **Ni-MH packs need newer firmware than 1.1.2.** Release 1.1.2 may not see them at all. Until the next release, [build it yourself](docs/HOWTO.md#10-build-it-yourself). That also adds the chemistry label and a changeable network name.
+   > **Ni-MH packs need 1.2.0 or newer.** Release 1.1.2 and earlier may not see them at all.
 2. Write it to the board at address `0x0`, from your [browser](https://espressif.github.io/esptool-js/) or with esptool:
    ```sh
-   esptool write-flash 0x0 impresrehab-1.1.2-esp32c3-full.bin
+   esptool write-flash 0x0 impresrehab-1.2.0-esp32c3-full.bin
    ```
 3. Join the hotspot **`ImpresRehab-Setup`** (no password) and pick your Wi-Fi on the page that opens.
 4. Open **http://impres-console.local**.

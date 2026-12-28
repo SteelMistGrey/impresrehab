@@ -48,11 +48,11 @@ You don't need to compile anything. Download the **full** file for your chip fro
 
 | Chip | File |
 |---|---|
-| ESP32-C3, including the XIAO ESP32C3 | `impresrehab-1.1.2-esp32c3-full.bin` |
-| ESP32 (original), such as ESP32-WROOM-32 boards | `impresrehab-1.1.2-esp32-full.bin` |
-| ESP32-S2 | `impresrehab-1.1.2-esp32s2-full.bin` |
-| ESP32-S3 | `impresrehab-1.1.2-esp32s3-full.bin` |
-| ESP32-C6 | `impresrehab-1.1.2-esp32c6-full.bin` |
+| ESP32-C3, including the XIAO ESP32C3 | `impresrehab-1.2.0-esp32c3-full.bin` |
+| ESP32 (original), such as ESP32-WROOM-32 boards | `impresrehab-1.2.0-esp32-full.bin` |
+| ESP32-S2 | `impresrehab-1.2.0-esp32s2-full.bin` |
+| ESP32-S3 | `impresrehab-1.2.0-esp32s3-full.bin` |
+| ESP32-C6 | `impresrehab-1.2.0-esp32c6-full.bin` |
 
 Not sure which chip you have? It is printed on the metal cover, and `esptool chip-id` shows it. The wrong file will not start, but it does no harm: flash the right one.
 
@@ -69,7 +69,7 @@ Take any battery out and plug the board into your computer with a USB **data** c
 
 ```sh
 pip install esptool
-esptool write-flash 0x0 impresrehab-1.1.2-esp32c3-full.bin
+esptool write-flash 0x0 impresrehab-1.2.0-esp32c3-full.bin
 ```
 
 Add `--port` and the port name if it isn't found, such as `--port COM5` or `--port /dev/ttyACM0`. Versions of esptool before 5 use `esptool.py` and `write_flash`.
@@ -99,7 +99,7 @@ You can check the download against `SHA256SUMS.txt` from the same release.
 Download the **update** file for your chip and write it to **`0x10000`** instead. This keeps your Wi-Fi settings, battery logs and backups:
 
 ```sh
-esptool write-flash 0x10000 impresrehab-1.1.2-esp32c3-update.bin
+esptool write-flash 0x10000 impresrehab-1.2.0-esp32c3-update.bin
 ```
 
 Writing the full file again keeps the logs and backups but clears the Wi-Fi settings and the name. **Don't choose "erase flash"** in any tool unless you want to lose every stored backup.
@@ -199,7 +199,7 @@ python3 watch.py                           # log batteries one after another
 python3 impres_write.py restore FILE.txt   # write a backup to the same battery
 ```
 
-`vad` needs firmware built from this version of the project. It changes one setting in the monitor chip for a few seconds, then puts it back. The chip keeps that setting without power, so **leave the battery in place until it finishes.** If it is interrupted, run `python3 impres.py vad-restore` with the dump file it saved first. It refuses packs under 6 V.
+`vad` needs firmware 1.2.0 or newer. It changes one setting in the monitor chip for a few seconds, then puts it back. The chip keeps that setting without power, so **leave the battery in place until it finishes.** If it is interrupted, run `python3 impres.py vad-restore` with the dump file it saved first. It refuses packs under 6 V.
 
 Downloads from the page use the same format as `dumps/`. Both `dumps/` and `backups/` are ignored by git, because they contain battery serial numbers.
 
